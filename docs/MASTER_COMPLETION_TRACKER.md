@@ -1,3 +1,12 @@
+## Verified integration checkpoint — 2026-11-28 (PR #172)
+
+- PR #172 merged as `4eb793bd8d44d503e082cb11eefbf97dfd346c74`: atomic multi-scope AI budget reservations across configured global scopes and active user/model scopes.
+- Migration 015 adds reservation allocations; reservation, settlement and release operate atomically across all applicable scopes with deterministic row-lock ordering. Legacy single-scope reservations remain supported.
+- Runtime Agent Lab, background Agent Lab execution and Fortisni vision paths now pass the authenticated/task owner ID into budget resolution. Active user scopes use `scope_type=user, scope_key=<user UUID>`; active model scopes use `scope_type=model, scope_key=<provider>:<model>`.
+- PostgreSQL 16 tests cover multi-scope reservation, settlement, release, idempotent retries and rejection when any scope exceeds its limit. Unit tests cover scope configuration validation.
+- Exact merge commit passed all 9/9 post-merge checks: Node.js 18/20/22, PostgreSQL 16, Docker image build, workflow generation, Full Chat browser flow, Fortisni Chromium and Admin control flow.
+- This is code/CI verification only. Active user/model budget rows still need to be created/configured in a real PostgreSQL environment; no live provider spend or staging deployment is implied.
+
 ## Verified integration checkpoint — 2026-11-28 (PR #159–#162)
 
 - PR #159 merged as `816f212c50e5f4ac06e95c5f2527d4452ffcef4f`: staging smoke utility verifies PostgreSQL readiness and required security headers.
@@ -36,8 +45,8 @@
 # BotForge Master Completion Tracker
 
 **Repository:** `rayyan-anwar/Bot--Maker`  
-**Baseline:** `214b46323f22207c4df938ccc4e9417da977fa71`  
-**Last reconciled:** 2026-11-28 (after PR #170 and verified post-merge main CI)
+**Baseline:** `4eb793bd8d44d503e082cb11eefbf97dfd346c74`  
+**Last reconciled:** 2026-11-28 (after PR #172 and verified post-merge main CI)
 
 ## Recent reconciliation checkpoint (2026-11-25)
 
