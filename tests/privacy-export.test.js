@@ -9,7 +9,7 @@ test('account export includes only the authenticated owner data and removes cred
   bots:[{id:'bot-a',ownerId:owner,name:'Owned bot'},{id:'bot-b',ownerId:other,name:'Other bot'}],
   botVersions:[{id:'version-a',botId:'bot-a',ownerId:owner},{id:'version-b',botId:'bot-b',ownerId:other}],
   documents:[{id:'doc-a',botId:'bot-a',filename:'private.txt'},{id:'doc-b',botId:'bot-b',filename:'other.txt'}],
-  messages:[{id:'message-a',botId:'bot-a',userId:owner,content:'My chat'},{id:'message-b',botId:'bot-b',userId:other,content:'Other chat'}],
+  messages:[{id:'message-a',botId:'bot-a',userId:owner,content:'My chat'},{id:'message-b',botId:'bot-b',userId:other,content:'Other chat'},{id:'visitor-message',botId:'bot-a',userId:'visitor-1',content:'Visitor private chat'}],
   usage:[{id:'usage-a',userId:owner},{id:'usage-b',userId:other}],
   memory:[{id:'memory-a',userId:owner,content:'My preference'},{id:'memory-b',userId:other,content:'Other preference'}],
   settings:[{id:'setting-a',userId:owner,value:'dark'}],
