@@ -1,6 +1,6 @@
 # AI usage, token and cost budget design
 
-**Status:** Partially implemented. PostgreSQL reservation, settlement, release, reconciliation and emergency-stop functions are present; the runtime path remains opt-in and requires explicit server-side pricing and budget configuration. This document does not set plan prices or authorize live spending.
+**Status:** Partially implemented. PostgreSQL reservation, settlement, release, reconciliation and emergency-stop functions are present. Migration 015 adds atomic multi-scope reservations across configured global, user and model scopes; the runtime path remains opt-in and requires explicit server-side pricing and budget configuration. This document does not set plan prices or authorize live spending.
 
 ## Current baseline
 
@@ -23,7 +23,7 @@ Use independent configurable limits:
 1. Requests/messages per day and per rolling session.
 2. Input and output tokens per request.
 3. Input and output tokens per user per day and billing period.
-4. Estimated provider cost per request, user, tenant and global billing period.
+4. Estimated provider cost per request, user, tenant and global billing period. Each configured scope independently reserves and records the same request cost, so a request proceeds only when every applicable limit has capacity.
 5. Concurrent provider requests per user and globally.
 6. Maximum provider wall-clock time and response size.
 7. Separate quotas for expensive tools, image generation and other non-chat operations when those features are introduced.
@@ -103,7 +103,7 @@ Do not display fabricated currency costs when pricing is unknown.
 
 ## Rollout gates
 
-1. Add schema and migration with idempotency and transactional reservation tests.
+1. Add schema and migration with idempotency and transactional reservation tests. **Implemented:** migration 015 adds a child allocation ledger and a single database function that locks all configured scopes in deterministic UUID order, checks every limit, and creates all holds in one transaction. Settlement/release update every allocation atomically; legacy single-scope reservations remain supported.
 2. Add a deterministic pricing registry with fixture-based tests; no live price scraping in request paths.
 3. Add unit and PostgreSQL concurrency tests for user, tenant and global budget contention.
 4. Test provider success, timeout, cancellation, missing usage metadata, overage and duplicate reconciliation.
