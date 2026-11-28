@@ -49,6 +49,12 @@
     <div id="automation-list" class="automation-list"><p class="muted">Loading workflows…</p></div></section>
   <div style="margin-top:20px"><h3>Your plans</h3><div id="agent-plan-list"><p class="muted">Loading plans…</p></div></div><div style="margin-top:20px"><div class="flex-between"><h3>Your queued tasks</h3><button type="button" class="btn btn-ghost" id="agent-task-refresh">Refresh</button></div><div id="agent-task-list"><p class="muted">Loading tasks…</p></div></div>
 </section>
+  <section class="card" id="account-data" style="margin-top:20px">
+    <h2>Account data</h2>
+    <p class="muted">Download a copy of your BotForge profile and the data associated with your account. Password hashes and connected-provider credentials are never included.</p>
+    <a class="btn btn-secondary" href="/api/auth/data-export" download>Download my data (JSON)</a>
+  </section>
+
   <section class="card" style="margin-top:20px">
     <h2>Personal AI Memory</h2>
     <p class="muted">Notes you save here can provide context across your own bots. You control and can remove these notes.</p>

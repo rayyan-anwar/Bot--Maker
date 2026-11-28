@@ -115,6 +115,16 @@ router.post('/password/reset',async(req,res,next)=>{
   return res.json({ok:true,message:'Password reset successful. You can now sign in.'});
  }catch(e){next(e);}
 });
+router.get('/data-export',requireAuth,async(req,res,next)=>{
+ try{
+  const data=await store.exportUserData(req.user.id);
+  if(!data)return res.status(404).json({error:'Account data not found.'});
+  res.setHeader('Cache-Control','no-store, private, max-age=0');
+  res.setHeader('Pragma','no-cache');
+  res.setHeader('Content-Disposition','attachment; filename="botforge-account-export-'+new Date().toISOString().slice(0,10)+'.json"');
+  res.type('application/json').send(JSON.stringify(data,null,2));
+ }catch(error){next(error);}
+});
 router.post('/logout',async(req,res,next)=>{try{const user=await getUserFromRequest(req);if(user)await store.updateByIdAsync('users',user.id,{sessionVersion:Number(user.sessionVersion||0)+1});const {maxAge: _cookieMaxAge,...clearOptions}=cookieOptions();res.clearCookie(COOKIE_NAME,clearOptions);res.json({ok:true});}catch(e){next(e);}});
 router.get('/me',async(req,res,next)=>{try{const user=await getUserFromRequest(req);if(!user)return res.status(401).json({error:'Not signed in.'});res.json({user:publicUser(user)});}catch(e){next(e);}});
 module.exports={router,requireAuth,getUserFromRequest,publicUser,isAdminEmail,singleAdminMode,MAX_FAILED_LOGINS};
