@@ -1,3 +1,11 @@
+## Verified integration checkpoint — 2026-11-28 (PR #175)
+
+- PR #175 merged as `a748c23c928072459126b21225b6e0826e5af6da`: authenticated account-data export is available from the dashboard as a JSON download.
+- Export includes the authenticated user's profile, owned bots and versions, bot documents, the user's own messages, usage, memory, settings, Agent Lab records, approvals and social-connection metadata.
+- Export serializer enforces owner filtering, excludes other users' conversations on shared bots, and removes password hashes, reset-token hashes and encrypted OAuth credentials. Temporary OAuth state and platform-wide webhook records are excluded.
+- Unit tests cover owner isolation and credential redaction. Exact PR head passed all 7/7 checks; post-merge main passed all 9/9 checks, including PostgreSQL 16, Docker, Node.js 18/20/22 and browser suites.
+- Account deletion remains separate and unimplemented. It requires a safe atomic lifecycle, subscription cancellation/settlement, provider-grant handling and retention policy. No paid services were used.
+
 ## Verified integration checkpoint — 2026-11-28 (PR #172)
 
 - PR #172 merged as `4eb793bd8d44d503e082cb11eefbf97dfd346c74`: atomic multi-scope AI budget reservations across configured global scopes and active user/model scopes.
@@ -45,8 +53,8 @@
 # BotForge Master Completion Tracker
 
 **Repository:** `rayyan-anwar/Bot--Maker`  
-**Baseline:** `4eb793bd8d44d503e082cb11eefbf97dfd346c74`  
-**Last reconciled:** 2026-11-28 (after PR #172 and verified post-merge main CI)
+**Baseline:** `a748c23c928072459126b21225b6e0826e5af6da`  
+**Last reconciled:** 2026-11-28 (after PR #175 and verified post-merge main CI)
 
 ## Recent reconciliation checkpoint (2026-11-25)
 
@@ -94,6 +102,7 @@ Do not calculate a project-wide percentage by counting files, commits, PRs, or c
 | Usage quotas and AI spend budget | Implemented foundation; live validation required | Ledger/reservation tests exist; validate real model pricing and reconciliation before enabling |
 | Billing foundations | Implemented foundation; external validation required | Stripe/Razorpay signature and idempotency tests exist; PR #124 adds a shared five-attempt/hour per-account checkout limiter backed by PostgreSQL when configured. Perform provider sandbox checkout, refunds and entitlement tests |
 | Responsive UI and themes | Implemented foundation; device QA required | PWA/theme tests exist; verify real mobile and desktop browsers |
+| Account data export | Implemented; automated-tested | Authenticated JSON export, dashboard download control, owner-scoped records and credential redaction; account deletion remains a separate release task |
 
 ## P2 — Fortisni companion
 
