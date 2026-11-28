@@ -33,7 +33,6 @@ async function resolveBudgetScopeIds({userId,provider,model,currency}){
 async function reserveAiBudget({userId,provider,model,system,messages,maxTokens=1024}){
  if(process.env.BOTFORGE_AI_BUDGET_ENABLED!=='true')return null;
  if(!store.isPostgres())throw Object.assign(new Error('AI budget enforcement requires PostgreSQL storage.'),{status:503});
- const scopeIds=configuredBudgetScopeIds();
  let pricingMap;
  try{pricingMap=JSON.parse(process.env.BOTFORGE_AI_PRICING_JSON||'{}');}catch(_){throw Object.assign(new Error('AI model pricing configuration is invalid.'),{status:503});}
  const modelId=String(model||'').trim();
