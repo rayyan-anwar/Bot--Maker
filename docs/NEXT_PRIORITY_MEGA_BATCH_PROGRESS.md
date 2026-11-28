@@ -1,3 +1,10 @@
+## Verified zero-cost privacy follow-up — 2026-11-28
+
+- PR #175 merged as `a748c23c928072459126b21225b6e0826e5af6da`: users can download a private JSON export from the dashboard.
+- Export covers owner-scoped profile, bot, knowledge, chat, usage, memory, Agent Lab and social connection metadata; it excludes password hashes and encrypted OAuth credentials and filters out other users' chats on shared bots.
+- PR checks passed 7/7; post-merge main checks passed 9/9. No paid services or hosting were used.
+- Account deletion is still pending because it must safely coordinate subscription state, external provider grants, retained financial records and atomic deletion across storage adapters.
+
 ## Verified zero-cost engineering follow-up — 2026-11-28
 
 - PR #172 merged to main: atomic PostgreSQL multi-scope AI budget reservations (global + active per-user + active per-model).
