@@ -76,7 +76,7 @@ jobs:
         env:
           BOTFORGE_TEST_DATABASE_URL: postgres://botforge:botforge_test_password@127.0.0.1:5432/botforge_test
         run: node --test tests/postgres-ai-budget-ledger.test.js
-      - name: Exercise PostgreSQL AI budget alert persistence and transition deduplication
+      - name: Exercise PostgreSQL multi-scope AI budget reservations\n        env:\n          BOTFORGE_TEST_DATABASE_URL: postgres://botforge:botforge_test_password@127.0.0.1:5432/botforge_test\n        run: node --test tests/postgres-ai-budget-multi-scope.test.js\n      - name: Exercise PostgreSQL AI budget alert persistence and transition deduplication
         env:
           BOTFORGE_TEST_DATABASE_URL: postgres://botforge:botforge_test_password@127.0.0.1:5432/botforge_test
         run: node --test tests/postgres-ai-budget-alerts.test.js
