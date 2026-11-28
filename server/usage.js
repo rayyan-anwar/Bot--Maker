@@ -11,7 +11,26 @@ function configuredBudgetScopeIds(){
  if(!ids.length||ids.some(id=>!uuid.test(id))||new Set(ids).size!==ids.length)throw Object.assign(new Error('AI budget scope IDs are not configured correctly.'),{status:503});
  return ids;
 }
-async function reserveAiBudget({provider,model,system,messages,maxTokens=1024}){
+async function resolveBudgetScopeIds({userId,provider,model,currency}){
+ const configuredIds=configuredBudgetScopeIds();
+ const configured=await store.query('SELECT id,scope_type,currency FROM ai_budget_scopes WHERE id=ANY($1::uuid[])',[configuredIds]);
+ if(configured.rowCount!==configuredIds.length)throw Object.assign(new Error('One or more configured AI budget scopes do not exist.'),{status:503});
+ if(configured.rows.some(row=>row.scope_type!=='global'))throw Object.assign(new Error('Configured base AI budget scopes must be global scopes.'),{status:503});
+ const scopes=configured.rows.slice();
+ if(userId){
+  const [users,models]=await Promise.all([
+   store.query("SELECT id,currency FROM ai_budget_scopes WHERE scope_type='user' AND scope_key=$1 AND currency=$2 AND window_start<=NOW() AND window_end>NOW()",[String(userId),currency]),
+   store.query("SELECT id,currency FROM ai_budget_scopes WHERE scope_type='model' AND scope_key=$1 AND currency=$2 AND window_start<=NOW() AND window_end>NOW()",[provider+':'+model,currency])
+  ]);
+  if(users.rowCount===1&&models.rowCount===1)scopes.push(users.rows[0],models.rows[0]);
+  else if(users.rowCount!==0||models.rowCount!==0)throw Object.assign(new Error('Exactly one active user and model AI budget scope must be configured for multi-scope enforcement.'),{status:503});
+ }
+ if(scopes.some(row=>row.currency.trim()!==currency))throw Object.assign(new Error('AI pricing currency does not match every configured budget scope.'),{status:503});
+ const ids=scopes.map(row=>row.id);
+ if(new Set(ids).size!==ids.length)throw Object.assign(new Error('AI budget scope configuration contains duplicate IDs.'),{status:503});
+ return ids;
+}
+async function reserveAiBudget({userId,provider,model,system,messages,maxTokens=1024}){
  if(process.env.BOTFORGE_AI_BUDGET_ENABLED!=='true')return null;
  if(!store.isPostgres())throw Object.assign(new Error('AI budget enforcement requires PostgreSQL storage.'),{status:503});
  const scopeIds=configuredBudgetScopeIds();
@@ -20,10 +39,8 @@ async function reserveAiBudget({provider,model,system,messages,maxTokens=1024}){
  const modelId=String(model||'').trim();
  const pricing=pricingMap[provider+':'+modelId];
  if(!pricing)throw Object.assign(new Error('Pricing is not configured for the selected AI model. Request blocked.'),{status:503});
- const scope=await store.query('SELECT id,currency FROM ai_budget_scopes WHERE id=ANY($1::uuid[])',[scopeIds]);
- if(scope.rowCount!==scopeIds.length)throw Object.assign(new Error('One or more configured AI budget scopes do not exist.'),{status:503});
  const normalizedCurrency=String(pricing.currency||'USD').trim().toUpperCase();
- if(scope.rows.some(row=>row.currency.trim()!==normalizedCurrency))throw Object.assign(new Error('AI pricing currency does not match every configured budget scope.'),{status:503});
+ const scopeIds=await resolveBudgetScopeIds({userId,provider,model:modelId,currency:normalizedCurrency});
  const inputTokenCap=[system,...(messages||[]).map(m=>m.content||'')].reduce((n,value)=>n+String(value).length,0)*4;
  if(!Number.isSafeInteger(inputTokenCap)||!Number.isSafeInteger(maxTokens)||maxTokens<1||maxTokens>32768)throw Object.assign(new Error('AI request token allowance is invalid.'),{status:400});
  const estimate=reserveEstimate({maxInputTokens:inputTokenCap,maxOutputTokens:maxTokens,pricing});
@@ -48,4 +65,4 @@ async function releaseAiBudget(reservation){
  return released.rows[0].state;
 }
 async function usageSummary(userId){const user=await store.findByIdAsync('users',userId);if(!user)throw new Error('Account not found.');const stats=await store.usageStats(userId,dayKey()),limit=plans.getDailyLimit(user);return {plan:plans.getPlanName(user),used:stats.used,limit,remaining:Math.max(0,limit-stats.used-stats.pending),pending:stats.pending,resetAt:new Date(new Date().setUTCHours(24,0,0,0)).toISOString()};}
-module.exports={assertCanSend,releaseReservation,recordUsage,usageSummary,reserveAiBudget,settleAiBudget,releaseAiBudget,configuredBudgetScopeIds};
+module.exports={assertCanSend,releaseReservation,recordUsage,usageSummary,reserveAiBudget,settleAiBudget,releaseAiBudget,configuredBudgetScopeIds,resolveBudgetScopeIds};
