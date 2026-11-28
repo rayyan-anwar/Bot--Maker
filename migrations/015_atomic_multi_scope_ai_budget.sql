@@ -29,6 +29,7 @@ DECLARE
   v_id UUID;
   v_currency CHAR(3);
   v_count INTEGER := 0;
+  v_emergency_stop BOOLEAN;
 BEGIN
   IF p_request_key IS NULL OR length(trim(p_request_key))=0
      OR p_model_id IS NULL OR length(trim(p_model_id))=0
@@ -69,8 +70,8 @@ BEGIN
     RETURN v_existing.id;
   END IF;
 
-  SELECT emergency_stop INTO v_count FROM ai_budget_controls WHERE id=1 FOR SHARE;
-  IF COALESCE(v_count,0)<>0 THEN RAISE EXCEPTION 'AI emergency stop is enabled'; END IF;
+  SELECT emergency_stop INTO v_emergency_stop FROM ai_budget_controls WHERE id=1 FOR SHARE;
+  IF COALESCE(v_emergency_stop,FALSE) THEN RAISE EXCEPTION 'AI emergency stop is enabled'; END IF;
 
   -- Every caller locks scope rows in UUID order, preventing cross-scope deadlocks.
   FOR v_scope IN
