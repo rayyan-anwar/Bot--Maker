@@ -84,3 +84,25 @@ test('scoped collection queries return only records matching every requested ten
 test.after(async()=>{await store.close();fs.rmSync(tempDir,{recursive:true,force:true});});
 
 test('plan defaults expose Free Plus and Pro daily quotas',()=>{const plans=require('../server/plans').getPlans();assert.ok(plans.free.dailyMessages>0);assert.ok(plans.plus.dailyMessages>=plans.free.dailyMessages);assert.ok(plans.pro.dailyMessages>=plans.plus.dailyMessages);});
+
+test('AI budget scope configuration supports multiple scopes and rejects unsafe values',()=>{
+ const previousIds=process.env.BOTFORGE_AI_BUDGET_SCOPE_IDS;
+ const previousId=process.env.BOTFORGE_AI_BUDGET_SCOPE_ID;
+ try{
+  process.env.BOTFORGE_AI_BUDGET_SCOPE_IDS='11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222';
+  delete process.env.BOTFORGE_AI_BUDGET_SCOPE_ID;
+  assert.deepEqual(usage.configuredBudgetScopeIds(),[
+   '11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222'
+  ]);
+  process.env.BOTFORGE_AI_BUDGET_SCOPE_IDS='11111111-1111-4111-8111-111111111111,11111111-1111-4111-8111-111111111111';
+  assert.throws(()=>usage.configuredBudgetScopeIds(),/not configured correctly/);
+  process.env.BOTFORGE_AI_BUDGET_SCOPE_IDS='not-a-uuid';
+  assert.throws(()=>usage.configuredBudgetScopeIds(),/not configured correctly/);
+  delete process.env.BOTFORGE_AI_BUDGET_SCOPE_IDS;
+  process.env.BOTFORGE_AI_BUDGET_SCOPE_ID='33333333-3333-4333-8333-333333333333';
+  assert.deepEqual(usage.configuredBudgetScopeIds(),['33333333-3333-4333-8333-333333333333']);
+ }finally{
+  if(previousIds===undefined)delete process.env.BOTFORGE_AI_BUDGET_SCOPE_IDS;else process.env.BOTFORGE_AI_BUDGET_SCOPE_IDS=previousIds;
+  if(previousId===undefined)delete process.env.BOTFORGE_AI_BUDGET_SCOPE_ID;else process.env.BOTFORGE_AI_BUDGET_SCOPE_ID=previousId;
+ }
+});
