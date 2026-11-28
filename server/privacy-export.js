@@ -2,7 +2,7 @@
 
 const SECRET_FIELDS = new Set([
   'passwordhash','passwordresettokenhash','passwordresettoken','accesstoken',
-  'refreshtoken','accesstokenenvelope','refreshtokenenvelope','codeverifier',
+  'refreshtoken','accesstokenenvelope','refreshtokenenvelope','codeverifier','codeverifierenvelope','ciphertext',
   'codeverifierenvelope','clientsecret','apikey','authorizationcode','statehash',
   'webhooksecret','secretkey','privatekey'
 ]);
