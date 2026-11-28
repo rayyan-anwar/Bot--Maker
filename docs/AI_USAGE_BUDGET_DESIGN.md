@@ -1,6 +1,6 @@
 # AI usage, token and cost budget design
 
-**Status:** Partially implemented. PostgreSQL reservation, settlement, release, reconciliation and emergency-stop functions are present. Migration 015 adds atomic multi-scope reservations across configured global, user and model scopes; the runtime path remains opt-in and requires explicit server-side pricing and budget configuration. This document does not set plan prices or authorize live spending.
+**Status:** Partially implemented. PostgreSQL reservation, settlement, release, reconciliation and emergency-stop functions are present. Migration 015 adds atomic multi-scope reservations across configured global scopes plus dynamically resolved active user scopes (scope_key=user UUID) and model scopes (scope_key=provider:model); the runtime path remains opt-in and requires explicit server-side pricing and budget configuration. This document does not set plan prices or authorize live spending.
 
 ## Current baseline
 
