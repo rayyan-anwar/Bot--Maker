@@ -31,7 +31,7 @@ function buildAccountExport(userId, collections, generatedAt = new Date().toISOS
     bots,
     botVersions: rows('botVersions').filter(row => row.ownerId === userId || botIds.has(row.botId)),
     documents: rows('documents').filter(row => botIds.has(row.botId)),
-    messages: rows('messages').filter(row => row.userId === userId || botIds.has(row.botId)),
+    messages: rows('messages').filter(row => row.userId === userId),
     usage: rows('usage').filter(row => row.userId === userId),
     memory: rows('memory').filter(row => row.userId === userId),
     settings: rows('settings').filter(row => row.userId === userId),
