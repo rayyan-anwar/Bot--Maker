@@ -71,7 +71,7 @@ async function updateBotVersioned({botId,ownerId,expectedVersion,patch,versionRe
 }
 
 async function allAsync(c){assertCollection(c);if(!isPostgres())return all(c);await initialize();const r=await pool.query('SELECT data FROM botforge_records WHERE collection=$1 ORDER BY updated_at,id',[c]);return r.rows.map(x=>x.data);}
-async function findManyAsync(c,filters={}){assertCollection(c);const allowed=new Set(['ownerId','botId','userId','isPublic','email']);const entries=Object.entries(filters);if(entries.some(([key,value])=>!allowed.has(key)||value===undefined||value===null))throw new Error('Unsupported data filter.');if(!isPostgres())return all(c).filter(row=>entries.every(([key,value])=>row[key]===value));await initialize();if(!entries.length)return allAsync(c);const clauses=entries.map((_,i)=>`data->>$${i*2+3}=$${i*2+2}`);const values=[c,...entries.flatMap(([key,value])=>[String(value),key])];const result=await pool.query(`SELECT data FROM botforge_records WHERE collection=$1 AND ${clauses.join(' AND ')} ORDER BY updated_at,id`,values);return result.rows.map(row=>row.data);}
+async function findManyAsync(c,filters={}){assertCollection(c);const allowed=new Set(['ownerId','botId','userId','actorId','isPublic','email']);const entries=Object.entries(filters);if(entries.some(([key,value])=>!allowed.has(key)||value===undefined||value===null))throw new Error('Unsupported data filter.');if(!isPostgres())return all(c).filter(row=>entries.every(([key,value])=>row[key]===value));await initialize();if(!entries.length)return allAsync(c);const clauses=entries.map((_,i)=>`data->>$${i*2+3}=$${i*2+2}`);const values=[c,...entries.flatMap(([key,value])=>[String(value),key])];const result=await pool.query(`SELECT data FROM botforge_records WHERE collection=$1 AND ${clauses.join(' AND ')} ORDER BY updated_at,id`,values);return result.rows.map(row=>row.data);}
 async function findPublicBotsPage({ownerId,query='',limit=24,offset=0}={}){
  if(typeof ownerId!=='string'||!ownerId.trim())throw new TypeError('A valid ownerId is required.');
  if(typeof query!=='string'||query.length>80)throw new TypeError('Search query must be at most 80 characters.');
@@ -467,8 +467,32 @@ async function consumeSocialOAuthState(stateHash,userId,platform,now=new Date())
 }
 async function exportUserData(userId){
  if(!isUuid(userId))throw new TypeError('A valid account ID is required.');
- const names=['users','bots','botVersions','documents','messages','usage','memory','settings','aiEngineerRuns','aiEngineerApprovals','socialConnections'];
- const collections=Object.fromEntries(await Promise.all(names.map(async name=>[name,await allAsync(name)])));
+ const account=await findByIdAsync('users',userId);
+ if(!account)return null;
+ const bots=await findManyAsync('bots',{ownerId:userId});
+ const botIds=bots.map(bot=>bot.id);
+ const [ownedVersions,ownedDocuments,messages,usage,memory,settings,aiEngineerRuns,actorApprovals,userApprovals,socialConnections]=await Promise.all([
+  findManyAsync('botVersions',{ownerId:userId}),
+  Promise.all(botIds.map(botId=>findManyAsync('documents',{botId}))),
+  findManyAsync('messages',{userId}),
+  findManyAsync('usage',{userId}),
+  findManyAsync('memory',{userId}),
+  findManyAsync('settings',{userId}),
+  findManyAsync('aiEngineerRuns',{userId}),
+  findManyAsync('aiEngineerApprovals',{actorId:userId}),
+  findManyAsync('aiEngineerApprovals',{userId}),
+  findManyAsync('socialConnections',{userId}),
+ ]);
+ const versionsById=new Map(ownedVersions.map(row=>[row.id,row]));
+ for(const botId of botIds){
+  for(const row of await findManyAsync('botVersions',{botId}))versionsById.set(row.id,row);
+ }
+ const approvalsById=new Map([...actorApprovals,...userApprovals].map(row=>[row.id,row]));
+ const collections={
+  users:[account],bots,botVersions:[...versionsById.values()],
+  documents:ownedDocuments.flat(),messages,usage,memory,settings,aiEngineerRuns,
+  aiEngineerApprovals:[...approvalsById.values()],socialConnections,
+ };
  return require('./privacy-export').buildAccountExport(userId,collections);
 }
 async function query(sql,values=[]){if(!isPostgres())throw new Error('Shared PostgreSQL storage is not configured.');await initialize();return pool.query(sql,values);}
