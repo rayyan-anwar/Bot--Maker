@@ -44,7 +44,7 @@ router.post('/analyze',requireAuth,limiter,upload.single('image'),async(req,res,
   const prompt=typeof req.body.prompt==='string'&&req.body.prompt.trim()?req.body.prompt.trim():'Describe the image and point out important visible details.';
   if(prompt.length>1000)return res.status(400).json({error:'The visual question must be 1 to 1000 characters.'});
   quota=await usage.assertCanSend(req.user.id);
-  const generation={provider:'openai',model:process.env.OPENAI_VISION_MODEL||'gpt-5.5',system:'Fortisni visual analysis',messages:[{role:'user',content:prompt+' '.padEnd(4096,'x')}],maxTokens:512};
+  const generation={userId:req.user.id,provider:'openai',model:process.env.OPENAI_VISION_MODEL||'gpt-5.5',system:'Fortisni visual analysis',messages:[{role:'user',content:prompt+' '.padEnd(4096,'x')}],maxTokens:512};
   budget=await usage.reserveAiBudget(generation);
   providerStarted=true;
   providerResult=await providers.generateVision({model:generation.model,prompt,imageBase64:req.file.buffer.toString('base64'),mimeType,maxTokens:512});
