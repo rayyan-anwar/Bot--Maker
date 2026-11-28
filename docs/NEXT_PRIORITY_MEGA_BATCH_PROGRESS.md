@@ -1,3 +1,11 @@
+## Verified zero-cost engineering follow-up — 2026-11-28
+
+- PR #172 merged to main: atomic PostgreSQL multi-scope AI budget reservations (global + active per-user + active per-model).
+- Settlement and release update every allocation atomically. The legacy single-scope reservation path remains compatible.
+- Agent Lab planning, background task execution and Fortisni vision now attach the authenticated user/task owner to budget resolution.
+- Exact post-merge main commit `4eb793bd8d44d503e082cb11eefbf97dfd346c74` passed 9/9 CI checks, including PostgreSQL 16 and all three browser journeys.
+- No money was spent on this work. Live multi-scope enforcement requires operator-created budget rows with approved limits and matching currencies/windows.
+
 # BotForge next-priority mega-batch progress
 
 Updated: 2026-11-28
