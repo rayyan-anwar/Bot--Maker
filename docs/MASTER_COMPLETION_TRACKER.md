@@ -1,3 +1,10 @@
+## Verified integration checkpoint — 2026-11-29 (PR #177)
+
+- PR #177 merged as `6749f65d2bba4494133b45120e9660db5dc07c29`: account data export storage reads now use owner-scoped queries instead of loading full collections for filtering. Store-level regression coverage preserves ownership isolation and secret redaction.
+- Both PR CI workflows completed successfully on exact PR head `084e944179e1055c94436ea21ba8502e8a213180` (BotForge CI and Full Chat Browser E2E).
+- This optimization reduces unnecessary collection reads but does not change export scope, account deletion, or release readiness. Staging and production remain unverified.
+
+
 ## Verified integration checkpoint — 2026-11-28 (PR #175)
 
 - PR #175 merged as `a748c23c928072459126b21225b6e0826e5af6da`: authenticated account-data export is available from the dashboard as a JSON download.
