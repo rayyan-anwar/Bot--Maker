@@ -95,6 +95,7 @@ test('public signup works, admin email is reserved, and three wrong passwords lo
  await store.updateByIdAsync('users',customer.id,{passwordResetTokenHash:resetHash,passwordResetExpiresAt:new Date(Date.now()+60000).toISOString()});
  const reset=await post('/api/auth/password/reset',{token:resetToken,password:'new-customer-password-456'});
  assert.equal(reset.status,200);
+ assert.equal((await fetch(base+'/api/auth/me',{headers:{cookie:customerCookie}})).status,401,'password reset must revoke every previously issued session');
  assert.equal((await fetch(base+'/api/auth/me',{headers:{cookie}})).status,401);
  assert.equal((await post('/api/auth/password/reset',{token:resetToken,password:'another-password-789'})).status,400);
  assert.equal((await post('/api/auth/login',{email:'customer@example.com',password:'new-customer-password-456'})).status,200);
