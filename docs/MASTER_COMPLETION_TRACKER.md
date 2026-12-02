@@ -393,3 +393,13 @@ This batch is a completion-oriented scope ledger, not a claim that unavailable s
 - Added integration assertions that the third failed login immediately invalidates an already-issued session and that a successful password reset invalidates all previously issued sessions.
 - Existing logout and password-reset flows use the user's session version to revoke old JWT sessions; this checkpoint adds regression coverage, not a new runtime auth mechanism.
 - This closes only the specific session-revocation regression gap. It does not close the full P0 identity/session checklist, tenant-isolation audit, production proxy validation, or external staging/security gates.
+
+
+## P0/P1 regression checkpoint — 2026-12-02
+
+- PR #181 merged to `main` as `f983d795ac3480c6596ad2cdcf0f87688c32c3da` after its exact head `037d852837490330db1dbb86ff5f9b3c5ce5fff0` passed all five BotForge CI jobs in run #1671: Node.js 18, 20 and 22 verification, PostgreSQL 16 integration, and Docker image build.
+- Added public-bot cross-account regression coverage: a visitor cannot read the owner's bot-specific memory, account-wide personal memory or conversation history; cannot edit/delete the owner's bot memory or delete personal memory; and visitor-created memory remains scoped to the visitor.
+- Expanded bot deletion cleanup regression coverage for bot versions, documents, messages, memory and usage while confirming a second bot belonging to the same owner remains intact.
+- These tests close only the stated regression gaps. They do not establish a complete route-by-route tenant-isolation audit or full P1 acceptance.
+- Account deletion remains unimplemented. It is intentionally not enabled until subscription cancellation/settlement, remote social-provider grant revocation, active-work handling and a reviewed retention policy can be handled safely.
+- Open external launch gates remain tracked in issues #2 and #3: staging host/database/secrets/HTTPS/ClamAV, real reverse-proxy and cookie verification, provider/payment sandbox credentials, backup/restore on staging, independent security review and load testing. Repository CI is not production certification.
