@@ -6,7 +6,7 @@ This checklist is a launch gate. A checked item means evidence exists, not merel
 - [ ] Login/signup throttling and account lockout strategy tested.
 - [ ] Password hashing parameters reviewed; async hashing used.
 - [ ] Email verification and password reset implemented.
-- [ ] Session revocation and rotation implemented.
+- [x] Session revocation implemented through session-version invalidation on logout and password reset; lockout and reset/logout invalidation are covered by `tests/admin-auth.test.js`. Full session-lifecycle review remains open.
 - [ ] CSRF token or strict Origin validation for cookie-authenticated mutations.
 - [ ] Secure, HttpOnly, SameSite cookies verified behind the production proxy.
 
