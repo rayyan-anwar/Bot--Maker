@@ -40,6 +40,28 @@ test('administrator-only bot and document listing routes require the configured 
  const visitorLogin=await fetch(base+'/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'visitor@example.com',password:'visitor-password-123'})});
  assert.equal(visitorLogin.status,200);
  const visitorCookie=(visitorLogin.headers.get('set-cookie')||'').split(';')[0];
+ const ownerMemory={id:uuidv4(),userId:(await store.findManyAsync('users',{email:'listing-test@example.com'}))[0].id,botId:bot.id,content:'Owner-only memory note',kind:'manual',createdAt:new Date().toISOString()};
+ const ownerProfileMemory={id:uuidv4(),userId:ownerMemory.userId,botId:null,content:'Owner-only personal preference',kind:'profile',createdAt:new Date().toISOString()};
+ const ownerMessage={id:uuidv4(),userId:ownerMemory.userId,botId:bot.id,role:'user',content:'Owner-only conversation text',createdAt:new Date().toISOString()};
+ await store.insertAsync('memory',ownerMemory);await store.insertAsync('memory',ownerProfileMemory);await store.insertAsync('messages',ownerMessage);
+ const visitorMemory=await fetch(base+'/api/chat/'+bot.id+'/memory',{headers:{cookie:visitorCookie}});
+ assert.equal(visitorMemory.status,200);
+ assert.deepEqual((await visitorMemory.json()).memories,[],'public bot access must not expose another account memory');
+ const visitorEditOwnerMemory=await fetch(base+'/api/chat/'+bot.id+'/memory/'+ownerMemory.id,{method:'PATCH',headers:{cookie:visitorCookie,'content-type':'application/json'},body:JSON.stringify({content:'Attempted takeover'})});
+ assert.equal(visitorEditOwnerMemory.status,404,'a public-bot visitor must not edit the owner memory');
+ const visitorDeleteOwnerMemory=await fetch(base+'/api/chat/'+bot.id+'/memory/'+ownerMemory.id,{method:'DELETE',headers:{cookie:visitorCookie}});
+ assert.equal(visitorDeleteOwnerMemory.status,404,'a public-bot visitor must not delete the owner memory');
+ const visitorDeleteOwnerProfile=await fetch(base+'/api/chat/memory/me/'+ownerProfileMemory.id,{method:'DELETE',headers:{cookie:visitorCookie}});
+ assert.equal(visitorDeleteOwnerProfile.status,404,'personal memory deletion must remain account-scoped');
+ const visitorHistory=await fetch(base+'/api/chat/'+bot.id+'/messages',{headers:{cookie:visitorCookie}});
+ assert.equal(visitorHistory.status,200);
+ assert.deepEqual((await visitorHistory.json()).messages,[],'public bot access must not expose another account conversation');
+ const visitorProfileMemory=await fetch(base+'/api/chat/memory/me',{headers:{cookie:visitorCookie}});
+ assert.equal(visitorProfileMemory.status,200);
+ assert.deepEqual((await visitorProfileMemory.json()).memories,[],'personal memory must remain account-scoped');
+ const savedVisitorMemory=await fetch(base+'/api/chat/'+bot.id+'/memory',{method:'POST',headers:{cookie:visitorCookie,'content-type':'application/json'},body:JSON.stringify({content:'Visitor-only note'})});
+ assert.equal(savedVisitorMemory.status,201);
+ assert.equal((await store.findManyAsync('memory',{userId:ownerMemory.userId})).length,2,'visitor memory writes must not alter the bot owner account');
  await store.updateByIdAsync('bots',bot.id,{apiKey:'private-api-key',providerApiKey:'provider-secret',secret:'private-secret',systemPrompt:'internal system prompt',internalNotes:'owner-only notes'});
  const publicDetail=await fetch(base+'/api/bots/'+bot.id,{headers:{cookie:visitorCookie}});
  assert.equal(publicDetail.status,200);
@@ -108,10 +130,19 @@ test('deleting a bot also removes its version history',async()=>{
  const botId=uuidv4(),ownerId=uuidv4(),now=new Date().toISOString();
  try{
   await store.insertAsync('bots',{id:botId,ownerId,name:'Delete me',instructions:'Test',createdAt:now});
+  const otherBotId=uuidv4();
+  await store.insertAsync('bots',{id:otherBotId,ownerId,name:'Keep me',instructions:'Test',createdAt:now});
   await store.insertAsync('botVersions',{id:uuidv4(),botId,ownerId,version:1,snapshot:{name:'Delete me'},createdAt:now});
+  await store.insertAsync('documents',{id:uuidv4(),botId,filename:'delete.txt',chunks:[],createdAt:now});
+  await store.insertAsync('messages',{id:uuidv4(),botId,userId:ownerId,role:'user',content:'delete this',createdAt:now});
+  await store.insertAsync('memory',{id:uuidv4(),botId,userId:ownerId,content:'delete this',kind:'manual',createdAt:now});
+  await store.insertAsync('usage',{id:uuidv4(),botId,userId:ownerId,provider:'mock',model:'mock',inputTokens:0,outputTokens:0,createdAt:now});
+  await store.insertAsync('documents',{id:uuidv4(),botId:otherBotId,filename:'keep.txt',chunks:[],createdAt:now});
   assert.equal((await store.findManyAsync('botVersions',{botId})).length,1);
   assert.equal(await store.deleteBotAndData(botId),true);
-  assert.deepEqual(await store.findManyAsync('botVersions',{botId}),[]);
+  for(const collection of ['botVersions','documents','messages','memory','usage'])assert.deepEqual(await store.findManyAsync(collection,{botId}),[],collection+' should be removed with the bot');
+  assert.ok(await store.findByIdAsync('bots',otherBotId),'deleting one bot must preserve another bot owned by the same account');
+  assert.equal((await store.findManyAsync('documents',{botId:otherBotId})).length,1);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
