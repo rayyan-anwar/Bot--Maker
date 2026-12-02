@@ -47,6 +47,12 @@ test('administrator-only bot and document listing routes require the configured 
  const visitorMemory=await fetch(base+'/api/chat/'+bot.id+'/memory',{headers:{cookie:visitorCookie}});
  assert.equal(visitorMemory.status,200);
  assert.deepEqual((await visitorMemory.json()).memories,[],'public bot access must not expose another account memory');
+ const visitorEditOwnerMemory=await fetch(base+'/api/chat/'+bot.id+'/memory/'+ownerMemory.id,{method:'PATCH',headers:{cookie:visitorCookie,'content-type':'application/json'},body:JSON.stringify({content:'Attempted takeover'})});
+ assert.equal(visitorEditOwnerMemory.status,404,'a public-bot visitor must not edit the owner memory');
+ const visitorDeleteOwnerMemory=await fetch(base+'/api/chat/'+bot.id+'/memory/'+ownerMemory.id,{method:'DELETE',headers:{cookie:visitorCookie}});
+ assert.equal(visitorDeleteOwnerMemory.status,404,'a public-bot visitor must not delete the owner memory');
+ const visitorDeleteOwnerProfile=await fetch(base+'/api/chat/memory/me/'+ownerProfileMemory.id,{method:'DELETE',headers:{cookie:visitorCookie}});
+ assert.equal(visitorDeleteOwnerProfile.status,404,'personal memory deletion must remain account-scoped');
  const visitorHistory=await fetch(base+'/api/chat/'+bot.id+'/messages',{headers:{cookie:visitorCookie}});
  assert.equal(visitorHistory.status,200);
  assert.deepEqual((await visitorHistory.json()).messages,[],'public bot access must not expose another account conversation');
