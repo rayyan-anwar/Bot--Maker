@@ -41,8 +41,9 @@ test('administrator-only bot and document listing routes require the configured 
  assert.equal(visitorLogin.status,200);
  const visitorCookie=(visitorLogin.headers.get('set-cookie')||'').split(';')[0];
  const ownerMemory={id:uuidv4(),userId:(await store.findManyAsync('users',{email:'listing-test@example.com'}))[0].id,botId:bot.id,content:'Owner-only memory note',kind:'manual',createdAt:new Date().toISOString()};
+ const ownerProfileMemory={id:uuidv4(),userId:ownerMemory.userId,botId:null,content:'Owner-only personal preference',kind:'profile',createdAt:new Date().toISOString()};
  const ownerMessage={id:uuidv4(),userId:ownerMemory.userId,botId:bot.id,role:'user',content:'Owner-only conversation text',createdAt:new Date().toISOString()};
- await store.insertAsync('memory',ownerMemory);await store.insertAsync('messages',ownerMessage);
+ await store.insertAsync('memory',ownerMemory);await store.insertAsync('memory',ownerProfileMemory);await store.insertAsync('messages',ownerMessage);
  const visitorMemory=await fetch(base+'/api/chat/'+bot.id+'/memory',{headers:{cookie:visitorCookie}});
  assert.equal(visitorMemory.status,200);
  assert.deepEqual((await visitorMemory.json()).memories,[],'public bot access must not expose another account memory');
@@ -52,6 +53,9 @@ test('administrator-only bot and document listing routes require the configured 
  const visitorProfileMemory=await fetch(base+'/api/chat/memory/me',{headers:{cookie:visitorCookie}});
  assert.equal(visitorProfileMemory.status,200);
  assert.deepEqual((await visitorProfileMemory.json()).memories,[],'personal memory must remain account-scoped');
+ const savedVisitorMemory=await fetch(base+'/api/chat/'+bot.id+'/memory',{method:'POST',headers:{cookie:visitorCookie,'content-type':'application/json'},body:JSON.stringify({content:'Visitor-only note'})});
+ assert.equal(savedVisitorMemory.status,201);
+ assert.equal((await store.findManyAsync('memory',{userId:ownerMemory.userId})).length,2,'visitor memory writes must not alter the bot owner account');
  await store.updateByIdAsync('bots',bot.id,{apiKey:'private-api-key',providerApiKey:'provider-secret',secret:'private-secret',systemPrompt:'internal system prompt',internalNotes:'owner-only notes'});
  const publicDetail=await fetch(base+'/api/bots/'+bot.id,{headers:{cookie:visitorCookie}});
  assert.equal(publicDetail.status,200);
