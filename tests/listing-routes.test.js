@@ -120,10 +120,19 @@ test('deleting a bot also removes its version history',async()=>{
  const botId=uuidv4(),ownerId=uuidv4(),now=new Date().toISOString();
  try{
   await store.insertAsync('bots',{id:botId,ownerId,name:'Delete me',instructions:'Test',createdAt:now});
+  const otherBotId=uuidv4();
+  await store.insertAsync('bots',{id:otherBotId,ownerId,name:'Keep me',instructions:'Test',createdAt:now});
   await store.insertAsync('botVersions',{id:uuidv4(),botId,ownerId,version:1,snapshot:{name:'Delete me'},createdAt:now});
+  await store.insertAsync('documents',{id:uuidv4(),botId,filename:'delete.txt',chunks:[],createdAt:now});
+  await store.insertAsync('messages',{id:uuidv4(),botId,userId:ownerId,role:'user',content:'delete this',createdAt:now});
+  await store.insertAsync('memory',{id:uuidv4(),botId,userId:ownerId,content:'delete this',kind:'manual',createdAt:now});
+  await store.insertAsync('usage',{id:uuidv4(),botId,userId:ownerId,provider:'mock',model:'mock',inputTokens:0,outputTokens:0,createdAt:now});
+  await store.insertAsync('documents',{id:uuidv4(),botId:otherBotId,filename:'keep.txt',chunks:[],createdAt:now});
   assert.equal((await store.findManyAsync('botVersions',{botId})).length,1);
   assert.equal(await store.deleteBotAndData(botId),true);
-  assert.deepEqual(await store.findManyAsync('botVersions',{botId}),[]);
+  for(const collection of ['botVersions','documents','messages','memory','usage'])assert.deepEqual(await store.findManyAsync(collection,{botId}),[],collection+' should be removed with the bot');
+  assert.ok(await store.findByIdAsync('bots',otherBotId),'deleting one bot must preserve another bot owned by the same account');
+  assert.equal((await store.findManyAsync('documents',{botId:otherBotId})).length,1);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
