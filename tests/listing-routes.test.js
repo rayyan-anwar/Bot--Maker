@@ -40,6 +40,18 @@ test('administrator-only bot and document listing routes require the configured 
  const visitorLogin=await fetch(base+'/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'visitor@example.com',password:'visitor-password-123'})});
  assert.equal(visitorLogin.status,200);
  const visitorCookie=(visitorLogin.headers.get('set-cookie')||'').split(';')[0];
+ const ownerMemory={id:uuidv4(),userId:(await store.findManyAsync('users',{email:'listing-test@example.com'}))[0].id,botId:bot.id,content:'Owner-only memory note',kind:'manual',createdAt:new Date().toISOString()};
+ const ownerMessage={id:uuidv4(),userId:ownerMemory.userId,botId:bot.id,role:'user',content:'Owner-only conversation text',createdAt:new Date().toISOString()};
+ await store.insertAsync('memory',ownerMemory);await store.insertAsync('messages',ownerMessage);
+ const visitorMemory=await fetch(base+'/api/chat/'+bot.id+'/memory',{headers:{cookie:visitorCookie}});
+ assert.equal(visitorMemory.status,200);
+ assert.deepEqual((await visitorMemory.json()).memories,[],'public bot access must not expose another account memory');
+ const visitorHistory=await fetch(base+'/api/chat/'+bot.id+'/messages',{headers:{cookie:visitorCookie}});
+ assert.equal(visitorHistory.status,200);
+ assert.deepEqual((await visitorHistory.json()).messages,[],'public bot access must not expose another account conversation');
+ const visitorProfileMemory=await fetch(base+'/api/chat/memory/me',{headers:{cookie:visitorCookie}});
+ assert.equal(visitorProfileMemory.status,200);
+ assert.deepEqual((await visitorProfileMemory.json()).memories,[],'personal memory must remain account-scoped');
  await store.updateByIdAsync('bots',bot.id,{apiKey:'private-api-key',providerApiKey:'provider-secret',secret:'private-secret',systemPrompt:'internal system prompt',internalNotes:'owner-only notes'});
  const publicDetail=await fetch(base+'/api/bots/'+bot.id,{headers:{cookie:visitorCookie}});
  assert.equal(publicDetail.status,200);
