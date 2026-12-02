@@ -385,3 +385,11 @@ This batch is a completion-oriented scope ledger, not a claim that unavailable s
 - PR #170 merged as `214b46323f22207c4df938ccc4e9417da977fa71`: migration 014 automatically evaluates budget scope changes and records alert transitions; an opt-in Resend adapter and PostgreSQL lease-backed worker deliver plain-text email alerts; admin outbox status reflects delivery configuration. PostgreSQL integration tests cover the trigger, outbox leases/retries and backup/restore rehearsal. PR checks passed and post-merge main checks passed 9/9.
 - External release gates remain: live provider app credentials/approvals/consent, real social analytics/publishing and provider revocation; verified Resend sender and live email delivery; KMS-backed key rotation; staging host/database/secrets/HTTPS/ClamAV; real backup/restore/rollback; reverse-proxy and multi-instance verification; independent security and load tests.
 - PR #164/#170 and their CI results are repository evidence only. No live platform account, email, staging service or production deployment is claimed.
+
+
+## Verified P0 authentication checkpoint — 2026-12-02
+
+- PR #179 merged to `main` at `b21faeafd2ae73e70c02406a50a96fa05ebc4752` after the exact PR head passed all five BotForge CI jobs: Node.js 18, 20 and 22 verification, PostgreSQL 16 integration, and Docker image build.
+- Added integration assertions that the third failed login immediately invalidates an already-issued session and that a successful password reset invalidates all previously issued sessions.
+- Existing logout and password-reset flows use the user's session version to revoke old JWT sessions; this checkpoint adds regression coverage, not a new runtime auth mechanism.
+- This closes only the specific session-revocation regression gap. It does not close the full P0 identity/session checklist, tenant-isolation audit, production proxy validation, or external staging/security gates.
