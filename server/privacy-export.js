@@ -1,19 +1,33 @@
 'use strict';
 
 const SECRET_FIELDS = new Set([
-  'passwordhash','passwordresettokenhash','passwordresettoken','accesstoken',
-  'refreshtoken','accesstokenenvelope','refreshtokenenvelope','codeverifier','codeverifierenvelope','ciphertext',
-  'codeverifierenvelope','clientsecret','apikey','authorizationcode','statehash',
-  'webhooksecret','secretkey','privatekey'
+  'password', 'passwordhash', 'passwordresettokenhash', 'passwordresettoken',
+  'accesstoken', 'refreshtoken', 'idtoken', 'token', 'accesstokenenvelope',
+  'refreshtokenenvelope', 'codeverifier', 'codeverifierenvelope', 'ciphertext',
+  'clientsecret', 'apikey', 'authorizationcode', 'authorization', 'cookie',
+  'session', 'sessiontoken', 'jwt', 'state', 'statehash', 'oauthstate',
+  'credential', 'credentials', 'webhooksecret', 'secretkey', 'privatekey',
+  'signingkey', 'encryptionkey',
 ]);
+
+function isSecretField(key) {
+  const normalized = key.replace(/[^a-z0-9]/gi, '').toLowerCase();
+  return SECRET_FIELDS.has(normalized)
+    || normalized.endsWith('token')
+    || normalized.endsWith('secret')
+    || normalized.endsWith('password')
+    || normalized.endsWith('privatekey')
+    || normalized.endsWith('apikey')
+    || normalized.endsWith('authorization')
+    || normalized.endsWith('cookie');
+}
 
 function sanitizeExportValue(value) {
   if (Array.isArray(value)) return value.map(sanitizeExportValue);
   if (!value || typeof value !== 'object') return value;
   const output = {};
   for (const [key, item] of Object.entries(value)) {
-    const normalized = key.replace(/[^a-z0-9]/gi, '').toLowerCase();
-    if (SECRET_FIELDS.has(normalized) || normalized.endsWith('tokenenvelope')) continue;
+    if (isSecretField(key)) continue;
     output[key] = sanitizeExportValue(item);
   }
   return output;
@@ -44,8 +58,8 @@ function buildAccountExport(userId, collections, generatedAt = new Date().toISOS
     generatedAt,
     account: sanitizeExportValue(account),
     data: sanitizeExportValue(owned),
-    excluded: ['password hashes and reset tokens', 'encrypted social access/refresh tokens and temporary OAuth state', 'platform-wide webhook and operational records'],
+    excluded: ['password hashes and reset tokens', 'access/refresh tokens, credentials and temporary OAuth state', 'platform-wide webhook and operational records'],
   };
 }
 
-module.exports = { buildAccountExport, sanitizeExportValue };
+module.exports = { buildAccountExport, sanitizeExportValue, isSecretField };
