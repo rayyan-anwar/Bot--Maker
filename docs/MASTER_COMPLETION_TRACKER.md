@@ -1,3 +1,10 @@
+## Verified integration checkpoint — 2026-12-03 (PR #183)
+
+- PR #183 merged as `d575a530e8bd69b0418c029f68cbe9057fcc28e0`: account export redaction now removes nested and alternate-case credentials, including OAuth tokens, encrypted token envelopes, API keys, authorization headers, cookies, session/JWT values and signing secrets.
+- Regression coverage exercises nested/snake_case/prefixed credential fields, preserves safe account metadata and token expiry metadata, and verifies missing-account/input handling.
+- Exact PR head `595760e69f66be6533b7cb60267e7b8221e1aaa9` passed all 6/6 checks: Node.js 18/20/22, PostgreSQL 16 integration, Full Chat Browser E2E and Docker image build.
+- This is repository/CI evidence only. It does not implement account deletion or close staging, provider-credential, proxy, backup/restore or legal-review gates.
+
 ## Verified integration checkpoint — 2026-11-29 (PR #177)
 
 - PR #177 merged as `6749f65d2bba4494133b45120e9660db5dc07c29`: account data export storage reads now use owner-scoped queries instead of loading full collections for filtering. Store-level regression coverage preserves ownership isolation and secret redaction.
