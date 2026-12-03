@@ -14,6 +14,7 @@ function isSecretField(key) {
   const normalized = key.replace(/[^a-z0-9]/gi, '').toLowerCase();
   return SECRET_FIELDS.has(normalized)
     || normalized.endsWith('token')
+    || normalized.endsWith('tokenenvelope')
     || normalized.endsWith('secret')
     || normalized.endsWith('password')
     || normalized.endsWith('privatekey')
