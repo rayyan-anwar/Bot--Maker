@@ -40,7 +40,7 @@ test('nested and alternate-case credential fields are removed from exports',()=>
   oauth:{access_token:'access',refreshToken:'refresh',client_secret:'secret',code_verifier:'verifier'},
   headers:{Authorization:'Bearer secret',Cookie:'session=secret'},
   runtime:{sessionId:'not-a-secret-id',jwt:'signed-token',apiKey:'key',signing_key:'key'},
-  nested:[{provider:'youtube',accessTokenEnvelope:{ciphertext:'encrypted'},tokenExpiresAt:'2030-01-01'}],
+  nested:[{provider:'youtube',providerAccessTokenEnvelope:{ciphertext:'encrypted'},tokenExpiresAt:'2030-01-01'}],
  });
  assert.deepEqual(clean,{
   displayName:'Safe metadata',
