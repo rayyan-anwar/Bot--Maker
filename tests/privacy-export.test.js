@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {buildAccountExport}=require('../server/privacy-export');
+const {buildAccountExport,sanitizeExportValue}=require('../server/privacy-export');
 
 test('account export includes only the authenticated owner data and removes credentials',()=>{
  const owner='owner-1',other='owner-2';
@@ -32,6 +32,23 @@ test('account export includes only the authenticated owner data and removes cred
  assert.equal(result.data.socialConnections[0].displayName,'My channel');
  assert.equal('accessTokenEnvelope' in result.data.socialConnections[0],false);
  assert.equal('refreshTokenEnvelope' in result.data.socialConnections[0],false);
+});
+
+test('nested and alternate-case credential fields are removed from exports',()=>{
+ const clean=sanitizeExportValue({
+  displayName:'Safe metadata',
+  oauth:{access_token:'access',refreshToken:'refresh',client_secret:'secret',code_verifier:'verifier'},
+  headers:{Authorization:'Bearer secret',Cookie:'session=secret'},
+  runtime:{sessionId:'not-a-secret-id',jwt:'signed-token',apiKey:'key',signing_key:'key'},
+  nested:[{provider:'youtube',providerAccessTokenEnvelope:{ciphertext:'encrypted'},tokenExpiresAt:'2030-01-01'}],
+ });
+ assert.deepEqual(clean,{
+  displayName:'Safe metadata',
+  oauth:{},
+  headers:{},
+  runtime:{sessionId:'not-a-secret-id'},
+  nested:[{provider:'youtube',tokenExpiresAt:'2030-01-01'}],
+ });
 });
 
 test('account export returns null for unknown account and rejects invalid input',()=>{
