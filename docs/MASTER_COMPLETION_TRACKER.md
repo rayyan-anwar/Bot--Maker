@@ -1,3 +1,10 @@
+## Verified integration checkpoint — 2026-12-03 (PR #184 and current main)
+
+- PR #184 merged to `main` as `2ef541f13c649aa0a5b9a9fe67567f1c9b44ab38`; it reconciles the PR #183 privacy-export hardening evidence in this tracker.
+- The current `main` commit `2ef541f13c649aa0a5b9a9fe67567f1c9b44ab38` passed all 9/9 GitHub checks: dependency-lockfile generation, Node.js 18/20/22, PostgreSQL 16 integration, Docker image build, Chromium Fortisni E2E, Full Chat browser flow and Admin control flow.
+- This confirms repository automation on the recorded commit only. It does not establish a live staging deployment, reverse-proxy validation, production credentials, backup/restore rehearsal, live provider/payment tests or production readiness.
+- Open release gates remain tracked in issues #2 (staging and operational readiness) and #3 (live trusted-proxy verification). Keep both open until their stated evidence exists.
+
 ## Verified integration checkpoint — 2026-12-03 (PR #183)
 
 - PR #183 merged as `d575a530e8bd69b0418c029f68cbe9057fcc28e0`: account export redaction now removes nested and alternate-case credentials, including OAuth tokens, encrypted token envelopes, API keys, authorization headers, cookies, session/JWT values and signing secrets.
