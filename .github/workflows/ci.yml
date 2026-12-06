@@ -141,11 +141,11 @@ jobs:
           CLAMAV_TIMEOUT_MS: "15000"
           MALWARE_SCAN_REQUIRED: "true"
         run: |
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 24); do
             if npm run clamav:smoke; then
               exit 0
             fi
-            echo "ClamAV is not ready for signature verification yet (attempt $attempt/60)."
+            echo "ClamAV is not ready for signature verification yet (attempt $attempt/24)."
             sleep 10
           done
           echo "ClamAV did not become ready with EICAR detection within 10 minutes."
