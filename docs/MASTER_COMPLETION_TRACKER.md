@@ -1,3 +1,12 @@
+## Verified integration checkpoint — 2026-12-07 (PR #189)
+
+- PR #189 merged into `main` as `02ae64d3a49c40d53f752bd23d7e4834480f25c7`.
+- Exact PR head `43ed90dcb8cd820b28d2df7cd6201135120a827e` passed all 6/6 checks: Node.js 18/20/22, PostgreSQL 16 integration, Docker image build and ClamAV clean/EICAR integration.
+- The ClamAV job runs the existing smoke test against a real ClamAV service container and requires clean-file acceptance plus EICAR test-signature detection. This is CI integration evidence, not hosted private-scanner or public-upload verification.
+- The operating budget is ₹0. No paid services or infrastructure are authorized. Continue local/mock-provider development and free repository CI; do not provision billable resources.
+- Render staging, persistent hosted database, hosted proxy, provider credentials, private scanner networking, production backups, monitoring, load and independent security review remain external release gates. Issues #2 and #3 remain open.
+- This checkpoint does not establish a public deployment or production certification.
+
 ## Verified integration checkpoint — 2026-12-03 (PR #184 and current main)
 
 - PR #184 merged to `main` as `2ef541f13c649aa0a5b9a9fe67567f1c9b44ab38`; it reconciles the PR #183 privacy-export hardening evidence in this tracker.
