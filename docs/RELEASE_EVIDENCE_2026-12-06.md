@@ -1,4 +1,39 @@
-# Release evidence checkpoint — 2026-12-06
+# Release evidence checkpoint — 2026-12-07
+
+## Latest repository verification
+
+- PR #188 merged the release-evidence reconciliation into `main`.
+- PR #189 merged as `02ae64d3a49c40d53f752bd23d7e4834480f25c7`.
+- PR #189 adds a dedicated GitHub Actions ClamAV service-container integration test. The workflow runs the existing `npm run clamav:smoke` against a real ClamAV daemon and requires both clean-file acceptance and EICAR test-signature detection.
+- Exact PR head `43ed90dcb8cd820b28d2df7cd6201135120a827e` passed **6/6 checks**: Node.js 18, 20 and 22; PostgreSQL 16 integration; Docker image build; and ClamAV clean/EICAR integration.
+- This is automated CI evidence. It does not establish that a hosted BotForge environment or its private scanner has been provisioned.
+
+## Zero-cost constraint
+
+- The operating budget is ₹0. No paid hosting, managed database, scanner service, domain, email, provider usage or other billable resource is authorized.
+- Continue repository changes and local/mock-mode verification without paid infrastructure.
+- The documented local mock-provider path can exercise application flows without AI API keys or provider charges.
+- Free hosting/database tiers are optional experiments only after checking their current limitations; do not treat them as production persistence, backups or secure private scanner networking.
+
+## Hosting state
+
+- Render Blueprint `botforge-staging` exists but has not been synced/provisioned.
+- No BotForge Render service or PostgreSQL instance was created.
+- Do not approve the existing Blueprint for secure upload validation: it does not provision a private ClamAV daemon.
+- No paid resource or secret was created.
+
+## Remaining external release gates
+
+1. Hosted HTTPS and trusted reverse-proxy verification.
+2. Persistent PostgreSQL setup, migration and restore rehearsal.
+3. Private ClamAV service and hosted upload verification.
+4. Provider credentials and live provider-failure/quota tests.
+5. Monitoring, load testing, incident process and independent security review.
+6. Privacy, terms, retention/deletion and billing/legal review.
+
+These gates remain open under the ₹0 constraint. Do not label BotForge publicly deployed, production-ready or production-certified.
+
+---
 
 ## Mainline verification
 
