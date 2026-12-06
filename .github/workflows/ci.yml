@@ -115,6 +115,42 @@ jobs:
               test "$(psql "$RESTORE_DATABASE_URL" -Atc "SELECT to_regclass('\''public.bots'\'') IS NOT NULL")" = "t"
             '
 
+  clamav-integration:
+    name: ClamAV clean and EICAR integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      clamav:
+        image: clamav/clamav:stable
+        ports:
+          - 3310:3310
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Wait for ClamAV signatures and verify clean plus EICAR samples
+        env:
+          CLAMAV_HOST: 127.0.0.1
+          CLAMAV_PORT: "3310"
+          CLAMAV_TIMEOUT_MS: "15000"
+          MALWARE_SCAN_REQUIRED: "true"
+        run: |
+          for attempt in $(seq 1 24); do
+            if npm run clamav:smoke; then
+              exit 0
+            fi
+            echo "ClamAV is not ready for signature verification yet (attempt $attempt/24)."
+            sleep 10
+          done
+          echo "ClamAV did not become ready with EICAR detection within 10 minutes."
+          exit 1
+
   docker-build:
     name: Docker image build
     runs-on: ubuntu-latest
