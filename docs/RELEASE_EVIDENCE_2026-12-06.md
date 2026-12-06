@@ -3,10 +3,13 @@
 ## Mainline verification
 
 - Repository: `rayyan-anwar/Bot--Maker`
-- Verified main commit: `c905928c8187fd8a33d199ca60b9124485af5037`
+- Verified pre-PR-187 main commit: `c905928c8187fd8a33d199ca60b9124485af5037`
+- PR #187 merged into `main` as `cc16b646f83395428511c7371d97c26786b25673`.
 - GitHub Actions checks: **9/9 passed**.
 - Passed coverage: Node.js 18, 20 and 22; PostgreSQL 16 integration; Docker image build; dependency lockfile generation; Fortisni Chromium E2E; Full Chat browser E2E; AI Engineer Admin browser E2E.
-- PR #185 and PR #186 are merged.
+- PR #185, PR #186 and PR #187 are merged.
+- PR #187 records the release blockers and the evidence checkpoint.
+- Post-merge verification on `cc16b646f83395428511c7371d97c26786b25673`: **9/9 checks passed** (PostgreSQL 16 integration, Node.js 18/20/22, Docker image build, Admin browser flow, Full Chat browser flow, workflow generation and Chromium).
 - PR #186 adds `npm run clamav:smoke`. It must be run against the actual configured ClamAV daemon before upload testing. The smoke test requires both clean sample acceptance and EICAR test-signature detection.
 
 ## Hosting state verified
