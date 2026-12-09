@@ -1,3 +1,14 @@
+## Current reconciliation — 2026-12-09
+
+- Verified `main` SHA: `74ac0973c9634609bdd3400a752ff23ec7c2c550`.
+- Main-commit GitHub Actions: **10/10 passed**. Evidence and run IDs are recorded in `docs/RELEASE_EVIDENCE_2026-12-06.md`.
+- The release acceptance checklist now distinguishes completed automated checks from staging-only acceptance.
+- Repository-side release evidence is reconciled; no additional code change is justified without a verified defect or acceptance gap.
+- Open PR queue was empty at this checkpoint.
+- Issues #2 and #3 remain open for staging, live proxy, credentials, backup/restore, operational, provider/payment and independent security evidence.
+- Budget remains ₹0. No paid services, deployment resources or secrets were created.
+- Do not calculate a project-wide completion percentage from checklist counts or describe BotForge as production-ready.
+
 ## Verified integration checkpoint — 2026-12-07 (PR #189)
 
 - PR #189 merged into `main` as `02ae64d3a49c40d53f752bd23d7e4834480f25c7`.
