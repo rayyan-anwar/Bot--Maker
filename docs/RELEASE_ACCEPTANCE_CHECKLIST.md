@@ -3,14 +3,14 @@
 This checklist separates automated repository checks from evidence that must be collected in a real staging environment. A green CI run is necessary, but it is not production certification.
 
 ## 1. Build and automated checks
-- [ ] All required GitHub Actions checks pass on the exact release commit.
-- [ ] Node.js 18, 20, and 22 test jobs pass.
-- [ ] Production dependency audit has no unreviewed high/critical findings.
-- [ ] Syntax and repository security scans pass; review findings rather than treating a clean pattern scan as a penetration test.
-- [ ] PostgreSQL 16 migrations, concurrency tests, and backup/restore rehearsal pass.
-- [ ] Docker image builds and the /readyz endpoint responds successfully.
-- [ ] Browser tests pass for signup-to-chat, Fortisni reactions, and administrator controls.
-- [ ] Store workflow run URLs and the tested commit SHA in the release record.
+- [x] All required GitHub Actions checks pass on the verified main commit `74ac0973c9634609bdd3400a752ff23ec7c2c550` (10/10; run IDs listed in `docs/RELEASE_EVIDENCE_2026-12-06.md`). Re-run on the exact release commit before tagging.
+- [x] Node.js 18, 20, and 22 test jobs pass on the verified main commit.
+- [x] CI `npm audit --omit=dev --audit-level=high` passes on Node.js 18/20/22; review any newly reported findings for each release.
+- [x] CI syntax and heuristic repository security scans pass; these are not a penetration test.
+- [x] PostgreSQL 16 migration/integration/concurrency and disposable-database backup/restore CI rehearsal pass; live staging restore remains required.
+- [x] Docker image builds and `/readyz` smoke test responds successfully in CI.
+- [x] Full Chat, Fortisni Chromium and Admin browser E2E workflows pass on the verified main commit.
+- [x] Verified commit SHA and GitHub Actions run IDs are recorded in `docs/RELEASE_EVIDENCE_2026-12-06.md`.
 
 ## 2. Staging environment prerequisites
 - [ ] Deploy an isolated staging environment using the intended production topology.

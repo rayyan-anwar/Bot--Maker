@@ -1,4 +1,27 @@
-# Release evidence checkpoint — 2026-12-07
+# Release evidence checkpoint — 2026-12-09
+
+## Verified main-branch result
+
+- Exact main commit: `74ac0973c9634609bdd3400a752ff23ec7c2c550`.
+- All **10/10** GitHub Actions checks completed successfully:
+  - Node.js 18, 20 and 22 verification (including `npm audit --omit=dev --audit-level=high`, tests, syntax scan, heuristic security scan and shell syntax).
+  - PostgreSQL 16 integration, including migrations, concurrency/rate-limit coverage and disposable-database backup/restore rehearsal.
+  - Docker image build and `/readyz` startup smoke test.
+  - ClamAV service-container clean-file acceptance and EICAR test-signature detection.
+  - Full Chat browser flow, Fortisni Chromium flow and Admin control flow.
+  - Workflow generation.
+- GitHub Actions run IDs: CI `47717150597`; generation `47717150640`; Full Chat `47717150673`; Chromium `47717150569`; Admin `47717150554`.
+- This verifies the recorded source commit in CI only. It does not establish hosted staging, real customer traffic, production secrets or production certification.
+
+## Ponytail execution boundary
+
+- Repository-verifiable release checklist items are marked complete only where the CI evidence above directly supports them.
+- External staging, live reverse-proxy/cookie/Origin checks, live provider and payment credentials, hosted ClamAV, operational monitoring, load testing, independent security review and legal review remain open.
+- Operating budget remains ₹0. No paid services, hosting resources, domains, provider usage or secrets were created.
+
+---
+
+# Historical release evidence checkpoint — 2026-12-07
 
 ## Latest repository verification
 
