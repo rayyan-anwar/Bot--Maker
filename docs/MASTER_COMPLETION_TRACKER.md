@@ -1,3 +1,13 @@
+## Verified update — 2026-12-10 (latest repository state)
+
+- Latest verified main commit: `fec90656db2f4e6d05d3412af89fe45211fe6d0b`.
+- Exact commit GitHub Actions check-runs: **10/10 completed successfully**: Node.js 18/20/22, PostgreSQL 16 integration, Docker image build, ClamAV clean/EICAR integration, workflow generation, admin-control-flow, full-chat-flow and Chromium.
+- Open pull requests: **0**.
+- Open release-gate issues: #2 (staging, credentials and operations) and #3 (live reverse-proxy verification). Both were updated with this exact checkpoint on 2026-12-10.
+- Repository-side CI is green. This does not verify live staging, production secrets, provider/payment sandbox credentials, deployed ClamAV, proxy behavior, managed backup/restore, legal review, independent security testing or physical-device packaging.
+- Budget remains ₹0. No paid resources, secrets, domains, provider usage or deployments were created.
+- Do not claim 100% completion or production readiness until all applicable release and platform acceptance gates have evidence.
+
 ## Verified update — 2026-12-10 (latest main CI)
 
 - Latest verified main before this documentation reconciliation: `822788277873e11a527e237e35d161741863d396`.
