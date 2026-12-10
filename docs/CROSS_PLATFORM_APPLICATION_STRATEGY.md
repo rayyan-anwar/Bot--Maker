@@ -50,3 +50,19 @@ Decision: One BotForge product and backend, with a shared web client and platfor
 A platform is complete only after: build succeeds on its target OS; installation and upgrade work; authentication/session lifecycle is secure; core journeys pass; accessibility and responsive checks pass; signing/store requirements are met; crash/rollback procedures are documented; and a real device/OS test report is attached.
 
 Current state: PWA source foundation is committed. No native Android, iOS, Windows, macOS or Linux package has been built or tested yet.
+
+
+## Additional device classes and verified readiness
+
+| Device class | Current delivery | Verified readiness |
+|---|---|---|
+| Android phones/tablets | Responsive web/PWA foundation; native Android package is a later Capacitor milestone | Not device-tested; no APK/AAB or Play release |
+| iPhone/iPad | Responsive web/PWA foundation; native iOS package is a later Capacitor milestone | Not device-tested; no signed IPA/App Store release |
+| Windows PCs | Browser/PWA foundation; Tauri 2 desktop shell is a later milestone | Not packaged or signed |
+| macOS | Browser/PWA foundation; Tauri 2 desktop shell is a later milestone | Not packaged, signed or notarized |
+| Smartwatches | Fortisni companion requirements only; Wear OS and watchOS clients remain future work | Not implemented or device-tested |
+| Smart glasses | No dedicated client or supported device integration yet. Future design should use a paired phone for camera/voice relay where the glasses platform permits it | Not implemented; no supported-device claim |
+
+A responsive web page is not proof of native hardware integration. Smartwatch and smart-glass work requires separate platform clients, permission and pairing flows, lifecycle handling, and tests on actual supported hardware. Smart-glass camera/microphone use must remain user-initiated and visibly indicated; no always-on capture is part of this plan.
+
+**Current release conclusion:** BotForge has a PWA source foundation only. No Android, iOS, Windows, macOS, smartwatch or smart-glass release is approved by this document. Complete the device QA and platform-specific packaging steps above before advertising availability.
