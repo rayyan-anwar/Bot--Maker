@@ -1,3 +1,12 @@
+## Verified update — 2026-12-10 (latest main CI)
+
+- Latest verified main before this documentation reconciliation: `822788277873e11a527e237e35d161741863d396`.
+- GitHub Actions run [48450506078](https://github.com/rayyan-anwar/Bot--Maker/actions/runs/48450506078) completed **10/10 checks successfully**: Node.js 18/20/22, PostgreSQL 16 integration, Docker image build, ClamAV clean/EICAR integration, workflow generation, Full Chat, Admin and Chromium browser checks.
+- No open pull requests were present at the check; the two open issues are release gates, not code defects that can safely be marked complete without staging evidence.
+- The release acceptance checklist now records this exact SHA and CI run. CI evidence still does not prove a live reverse proxy, hosted ClamAV, production secrets, real provider/payment credentials, staging restore, legal review or independent security validation.
+- Repository-side automated verification is green. Public launch remains blocked until issues #2 and #3 have dated staging evidence and the release owner approves the gate.
+- Budget remains ₹0; no paid resources, secrets, external provider calls or deployments were created.
+
 ## Verified update — 2026-12-10
 
 - PR #191 merged into `main` as `2b039dfeac59d7d0aa1494de53feb92bca5b0574`.
