@@ -507,3 +507,98 @@ button,a,input,select,textarea { -webkit-tap-highlight-color:transparent }
 @media(prefers-reduced-motion:reduce){
  #fortisni-companion[data-state] .fortisni-avatar,#fortisni-companion[data-state] .fortisni-mouth{animation:none!important}
 }
+
+
+/* Dashboard + authentication motion polish. Keep motion decorative and lightweight. */
+@keyframes bf-enter {
+  from { opacity: 0; transform: translate3d(0,16px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes bf-glow-drift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes bf-button-sheen {
+  from { transform: translateX(-140%) skewX(-18deg); }
+  to { transform: translateX(240%) skewX(-18deg); }
+}
+
+/* Sign-in / sign-up */
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  background-size: 180% 180%;
+  animation: bf-glow-drift 18s ease-in-out infinite;
+}
+.auth-page::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: min(42vw,520px);
+  aspect-ratio: 1;
+  top: 12%;
+  left: 38%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb,var(--accent) 18%,transparent), transparent 68%);
+  filter: blur(18px);
+  animation: bf-auth-orbit 16s ease-in-out infinite alternate;
+}
+@keyframes bf-auth-orbit {
+  from { transform: translate3d(-8%,0,0) scale(.92); }
+  to { transform: translate3d(12%,10%,0) scale(1.12); }
+}
+.auth-story .auth-brand { animation: bf-enter .55s ease both; }
+.auth-copy { animation: bf-enter .7s .08s ease both; }
+.auth-card {
+  transform-origin: 50% 60%;
+  transition: transform 260ms cubic-bezier(.2,.7,.2,1), box-shadow 260ms ease, border-color 220ms ease;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .auth-card:hover { transform: translateY(-4px); box-shadow: 0 30px 90px #0003; border-color: color-mix(in srgb,var(--accent) 42%,var(--border)); }
+}
+.auth-tabs button { transition: color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.auth-tabs button:active { transform: scale(.97); }
+.auth-submit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+.auth-submit::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30% auto -30% 0;
+  width: 34%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform: translateX(-140%) skewX(-18deg);
+}
+.auth-submit:hover::after { animation: bf-button-sheen 700ms ease; }
+.auth-submit:active { transform: translateY(1px) scale(.99); }
+.auth-social a { transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease; }
+.auth-social a:hover { transform: translateY(-2px); border-color: var(--accent-2); background: color-mix(in srgb,var(--accent-2) 7%,transparent); }
+
+/* Signed-in dashboard: staged entry, then subtle card feedback. */
+body:has(#my-bots) .topbar { animation: bf-enter .45s ease both; }
+body:has(#my-bots) .page > .section-head { animation: bf-enter .5s .04s ease both; }
+body:has(#my-bots) .ad-slot { animation: bf-enter .5s .1s ease both; }
+body:has(#my-bots) .usage-card { animation: bf-enter .55s .16s ease both; }
+body:has(#my-bots) #my-bots { animation: bf-enter .6s .22s ease both; }
+body:has(#my-bots) #my-bots .bot-card { animation: bf-enter .48s ease both; }
+body:has(#my-bots) #my-bots .bot-card:nth-child(2) { animation-delay: 60ms; }
+body:has(#my-bots) #my-bots .bot-card:nth-child(3) { animation-delay: 120ms; }
+body:has(#my-bots) #my-bots .bot-card:nth-child(4) { animation-delay: 180ms; }
+body:has(#my-bots) .agent-lab-shell { animation: bf-enter .6s .28s ease both; }
+body:has(#my-bots) .btn { transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease, background-color 180ms ease; }
+body:has(#my-bots) .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 12px 28px color-mix(in srgb,var(--accent) 28%,transparent); }
+body:has(#my-bots) .btn:active { transform: translateY(1px) scale(.985); }
+
+@media (prefers-reduced-motion:reduce) {
+  .auth-page,.auth-page::before,.auth-story .auth-brand,.auth-copy,.auth-card,
+  body:has(#my-bots) .topbar,body:has(#my-bots) .page > .section-head,
+  body:has(#my-bots) .ad-slot,body:has(#my-bots) .usage-card,
+  body:has(#my-bots) #my-bots,body:has(#my-bots) #my-bots .bot-card,
+  body:has(#my-bots) .agent-lab-shell { animation: none !important; }
+  .auth-card,.auth-submit,.auth-social a,.auth-tabs button { transition: none !important; }
+}
