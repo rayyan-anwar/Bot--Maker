@@ -1,3 +1,13 @@
+## Verified update — 2026-12-10
+
+- PR #191 merged into `main` as `2b039dfeac59d7d0aa1494de53feb92bca5b0574`.
+- The CSS-only dashboard and login/sign-up animation change passed all 7/7 PR checks before merge. It adds entrance motion, restrained ambient glow, button hover/press feedback and reduced-motion handling; no auth logic or dependencies changed.
+- Cross-platform readiness documentation now explicitly distinguishes PWA foundations from native releases and records smartwatch/smart-glass clients as not implemented.
+- A documentation-only platform-readiness commit follows the merge; verify CI on the latest `main` SHA before using it as a release checkpoint.
+- Issues #2 and #3 remain open: staging host/database/private ClamAV, provider credentials, real reverse-proxy checks, backups/restore, operations, billing/provider validation, legal review and independent security evidence are still required.
+- Budget remains ₹0. No paid hosting, secrets, external provider calls or production deployment were created.
+- Do not launch publicly or claim native Android/iOS/macOS/Windows, smartwatch or smart-glass readiness until their respective gates are evidenced.
+
 ## Current reconciliation — 2026-12-09
 
 - Verified `main` SHA: `74ac0973c9634609bdd3400a752ff23ec7c2c550`.
