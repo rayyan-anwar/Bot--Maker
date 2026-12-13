@@ -7,8 +7,8 @@ This checklist is a launch gate. A checked item means evidence exists, not merel
 - [ ] Password hashing parameters reviewed; async hashing used.
 - [ ] Email verification and password reset implemented.
 - [x] Session revocation implemented through session-version invalidation on logout and password reset; lockout and reset/logout invalidation are covered by `tests/admin-auth.test.js`. Full session-lifecycle review remains open.
-- [ ] CSRF token or strict Origin validation for cookie-authenticated mutations.
-- [ ] Secure, HttpOnly, SameSite cookies verified behind the production proxy.
+- [x] Strict same-origin validation for cookie-authenticated state-changing requests; production rejects missing, opaque, cross-origin, non-canonical and insecure origins. Covered by `tests/admin-auth.test.js`. This is Origin-based CSRF protection, not a synchronizer-token implementation.
+- [x] Session cookies are HttpOnly, SameSite=Strict and Secure in production; attributes and production-mode behavior are covered by `tests/admin-auth.test.js`. Actual browser behavior through the deployed reverse proxy remains a staging release gate (see issue #3).
 
 ## API and tenant isolation
 - [ ] Schema validation on every write endpoint.
