@@ -36,7 +36,7 @@ This checklist is a launch gate. A checked item means evidence exists, not merel
 - [ ] File deletion removes source objects, extracted text and vector records.
 
 ## Operations
-- [ ] CI tests, lint, dependency audit and secret scan pass.
+- [x] Main-branch CI tests, production dependency audit, syntax checks and heuristic security scan pass on the verified 2026-12-13 commit. A dedicated lint command is not configured; do not interpret this as lint evidence.
 - [ ] Staging smoke tests pass.
 - [ ] Production database backups enabled and restore drill completed.
 - [ ] Logs redact secrets and sensitive content.
