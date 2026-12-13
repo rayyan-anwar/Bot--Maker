@@ -95,6 +95,35 @@
         <label for="set-instructions">Instructions</label>
         <textarea id="set-instructions" required></textarea>
       </div>
+      <fieldset class="card" style="margin:16px 0;padding:16px">
+        <legend><strong>Bot DNA · Behaviour</strong></legend>
+        <p class="muted">Set how this bot responds. Changes are saved in its version history.</p>
+        <div class="field">
+          <label for="set-response-style">Response style</label>
+          <select id="set-response-style">
+            <option value="concise">Concise · short and direct</option>
+            <option value="balanced">Balanced · useful detail</option>
+            <option value="detailed">Detailed · thorough explanations</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set-temperature">Creativity <output id="set-temperature-value">0.7</output></label>
+          <input id="set-temperature" type="range" min="0" max="2" step="0.1" value="0.7">
+          <small class="muted">Lower is more consistent; higher is more varied. Provider support may differ.</small>
+        </div>
+        <div class="field">
+          <label for="set-max-tokens">Maximum response tokens</label>
+          <input id="set-max-tokens" type="number" min="128" max="8192" step="128" value="1024">
+        </div>
+        <div class="field">
+          <label for="set-safety-mode">Safety level</label>
+          <select id="set-safety-mode">
+            <option value="basic">Basic</option>
+            <option value="standard">Standard · recommended</option>
+            <option value="strict">Strict</option>
+          </select>
+        </div>
+      </fieldset>
       <div class="field checkbox-row">
         <input type="checkbox" id="set-public">
         <label for="set-public">Public — other users can find and chat with this bot</label>
@@ -163,6 +192,11 @@
     document.getElementById('set-audience').value = bot.audience || '';
     document.getElementById('set-welcome').value = bot.welcomeMessage || '';
     document.getElementById('set-public').checked = bot.isPublic;
+    document.getElementById('set-response-style').value = bot.responseStyle || 'balanced';
+    document.getElementById('set-temperature').value = Number.isFinite(bot.temperature) ? bot.temperature : 0.7;
+    document.getElementById('set-temperature-value').textContent = document.getElementById('set-temperature').value;
+    document.getElementById('set-max-tokens').value = bot.maxTokens || 1024;
+    document.getElementById('set-safety-mode').value = bot.safetyMode || 'standard';
     loadDocs();
   }
 
@@ -343,6 +377,9 @@
   if (!isOwner) return; // everything below is owner-only
 
   // ---- settings form ----
+  document.getElementById('set-temperature').addEventListener('input', (e) => {
+    document.getElementById('set-temperature-value').textContent = e.target.value;
+  });
   document.getElementById('settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errBox = document.getElementById('settings-error');
@@ -357,7 +394,11 @@
           isPublic: document.getElementById('set-public').checked,
           purpose: document.getElementById('set-purpose').value,
           audience: document.getElementById('set-audience').value,
-          welcomeMessage: document.getElementById('set-welcome').value
+          welcomeMessage: document.getElementById('set-welcome').value,
+          responseStyle: document.getElementById('set-response-style').value,
+          temperature: Number(document.getElementById('set-temperature').value),
+          maxTokens: Number(document.getElementById('set-max-tokens').value),
+          safetyMode: document.getElementById('set-safety-mode').value
         }
       });
       document.getElementById('bot-name').textContent = updated.name;
