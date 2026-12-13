@@ -602,3 +602,19 @@ body:has(#my-bots) .btn:active { transform: translateY(1px) scale(.985); }
   body:has(#my-bots) .agent-lab-shell { animation: none !important; }
   .auth-card,.auth-submit,.auth-social a,.auth-tabs button { transition: none !important; }
 }
+
+
+/* Cross-platform theme presets. Tokens are shared by every web/PWA screen and native shell. */
+html[data-theme="midnight"] { --bg:#080d19;--surface:#111a2b;--surface-2:#1a2940;--border:#293a54;--text:#edf4ff;--text-dim:#9bacc4;--accent:#66a6ff;--accent-ink:#071426;--accent-2:#5de0c2;--danger:#ff7888; }
+html[data-theme="ocean"] { --bg:#071b2a;--surface:#0d2a3d;--surface-2:#153a50;--border:#24516a;--text:#e7f8ff;--text-dim:#9bc2d2;--accent:#36b7d5;--accent-ink:#04202a;--accent-2:#67e0c2;--danger:#ff8292; }
+html[data-theme="forest"] { --bg:#101b17;--surface:#192a22;--surface-2:#24392e;--border:#365344;--text:#edf7ef;--text-dim:#a9c0ae;--accent:#a5cf76;--accent-ink:#15200f;--accent-2:#64c7a0;--danger:#ed8177; }
+html[data-theme="sunset"] { --bg:#24151d;--surface:#35202b;--surface-2:#482b37;--border:#68414d;--text:#fff0e8;--text-dim:#d2aeb0;--accent:#ffad75;--accent-ink:#35170d;--accent-2:#f27e9b;--danger:#ff7a7a; }
+html[data-theme="lavender"] { --bg:#19152a;--surface:#26213d;--surface-2:#342d50;--border:#4a416b;--text:#f5f0ff;--text-dim:#b9afd6;--accent:#b49aff;--accent-ink:#201638;--accent-2:#83d9e8;--danger:#ff8499; }
+html[data-theme="graphite"] { --bg:#17191d;--surface:#22262c;--surface-2:#2d333b;--border:#414953;--text:#f1f3f5;--text-dim:#adb5bf;--accent:#d5dde7;--accent-ink:#20242a;--accent-2:#8eb6c8;--danger:#ff7777; }
+html[data-theme="paper"] { color-scheme:light;--bg:#f4f0e7;--surface:#fffdf7;--surface-2:#ece6d9;--border:#d8cfbd;--text:#302c25;--text-dim:#746d60;--accent:#986b37;--accent-ink:#fffaf0;--accent-2:#397c70;--danger:#b43e3e; }
+html[data-theme="rose"] { color-scheme:light;--bg:#fff4f6;--surface:#ffffff;--surface-2:#fbe6eb;--border:#efcbd4;--text:#38232b;--text-dim:#876b75;--accent:#c34d79;--accent-ink:#fff;--accent-2:#387f82;--danger:#b72f43; }
+html[data-theme="light"],html[data-theme="paper"],html[data-theme="rose"] { color-scheme:light; }
+html[data-theme="dark"],html[data-theme="midnight"],html[data-theme="ocean"],html[data-theme="forest"],html[data-theme="sunset"],html[data-theme="lavender"],html[data-theme="graphite"] { color-scheme:dark; }
+.theme-picker { position:fixed;z-index:1000;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--text);box-shadow:0 8px 30px #0002;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:500 12px var(--font-body)}
+.theme-picker label{margin:0;color:var(--text-dim);font-size:12px}.theme-picker select{width:auto;min-width:118px;padding:6px 26px 6px 8px;font-size:12px;border-radius:9px}
+@media(max-width:600px){.theme-picker{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));padding:7px 8px}.theme-picker label{display:none}}

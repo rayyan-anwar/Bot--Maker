@@ -18,7 +18,7 @@ BotForge is a self-hosted, single-administrator workspace for creating, configur
 - Stripe and Razorpay subscription foundations with signature verification and webhook event idempotency.
 - Admin dashboard, heuristic source security scanner, AI Engineer proposal workflow and draft-PR creation.
 - Docker staging configuration, health/readiness endpoints, backup/restore scripts and deployment documentation.
-- Responsive interface with dark/light theme support.
+- Responsive PWA interface with persistent System, Dark, Light, Midnight, Ocean, Forest, Sunset, Lavender, Graphite, Paper and Rose themes.
 
 ## Requirements
 
