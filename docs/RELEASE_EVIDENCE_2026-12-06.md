@@ -92,3 +92,41 @@ These gates remain open under the ₹0 constraint. Do not label BotForge publicl
 ## Release decision
 
 Repository CI is green, but this is not a staging deployment or production certification. Do not enable public registration or public traffic until the external release gates pass.
+
+
+---
+
+# Main-branch release evidence checkpoint — 2026-12-13
+
+## Exact mainline verification
+
+- Repository: `rayyan-anwar/Bot--Maker`
+- Main commit: `7623478501f7a800e08cc48d8f2aeefb550b0927` (PR #195 merge).
+- All five main-branch workflow runs for this exact commit completed successfully:
+  - BotForge CI: 6/6 jobs passed (Node.js 18, 20 and 22 verification; PostgreSQL 16 integration including disposable-database backup/restore rehearsal; ClamAV clean/EICAR integration; Docker image build/startup).
+  - Full Chat Browser E2E: passed.
+  - Fortisni Browser E2E: passed.
+  - AI Engineer Admin Browser E2E: passed.
+  - Dependency lockfile generation: passed.
+- Workflow run IDs: BotForge CI `49104837505`; Full Chat `49104837458`; Fortisni `49104837508`; Admin `49104837502`; lockfile `49104837509`.
+- PR #195 is merged. No open pull requests were present at verification.
+
+## What this evidence closes
+
+- The main-branch automated test, production dependency audit, syntax-check and heuristic security-scan gate is green.
+- PostgreSQL integration and backup/restore scripts were exercised against disposable CI databases.
+- ClamAV integration verified clean-file acceptance and EICAR test-signature detection in CI.
+- Docker image build and container readiness smoke test passed.
+- Browser regression suites passed for chat, Fortisni and administrator controls.
+
+## What this evidence does not close
+
+- No BotForge staging or production service/database has been provisioned in the connected hosting account.
+- No hosted ClamAV endpoint, real AI provider key, payment/email credential, or production secret manager configuration is available.
+- No managed production backup/restore, live reverse-proxy rehearsal, live provider/payment test, monitoring/alert drill, load test, independent penetration test, or legal review has been evidenced.
+- The CI backup/restore rehearsal is not a production backup drill. CI ClamAV is not proof of a hosted private scanner. Browser tests are not proof of live OAuth or billing provider credentials.
+- Dedicated lint is not configured as a CI job; syntax and security scans must not be described as lint.
+
+## Release decision
+
+Repository CI is green, but BotForge is not verified production-ready. Keep issues #2 and #3 open and keep public launch blocked until the operator-controlled staging and security gates are completed. No infrastructure, paid services, secrets or deployments were created during this checkpoint.
