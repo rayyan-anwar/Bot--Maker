@@ -18,8 +18,10 @@ function isSecretField(key) {
     || normalized.endsWith('secret')
     || normalized.endsWith('password')
     || normalized.endsWith('privatekey')
+    || normalized.includes('privatekey')
     || normalized.endsWith('apikey')
-    || normalized.endsWith('authorization')
+    || normalized.endsWith('credential')
+    || normalized.startsWith('authorization')
     || normalized.endsWith('cookie');
 }
 
