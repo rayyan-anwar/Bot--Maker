@@ -38,8 +38,10 @@ test('nested and alternate-case credential fields are removed from exports',()=>
  const clean=sanitizeExportValue({
   displayName:'Safe metadata',
   oauth:{access_token:'access',refreshToken:'refresh',client_secret:'secret',code_verifier:'verifier'},
-  headers:{Authorization:'Bearer secret',Cookie:'session=secret'},
+  headers:{Authorization:'Bearer secret',Cookie:'session=secret',authorizationHeader:'Bearer another-secret'},
   runtime:{sessionId:'not-a-secret-id',jwt:'signed-token',apiKey:'key',signing_key:'key'},
+  keyMaterial:{privateKeyPem:'private-key',private_key_envelope:'encrypted-private-key'},
+  integration:{apiCredential:'credential-value'},
   nested:[{provider:'youtube',providerAccessTokenEnvelope:{ciphertext:'encrypted'},tokenExpiresAt:'2030-01-01'}],
  });
  assert.deepEqual(clean,{
@@ -47,6 +49,8 @@ test('nested and alternate-case credential fields are removed from exports',()=>
   oauth:{},
   headers:{},
   runtime:{sessionId:'not-a-secret-id'},
+  keyMaterial:{},
+  integration:{},
   nested:[{provider:'youtube',tokenExpiresAt:'2030-01-01'}],
  });
 });
