@@ -163,6 +163,10 @@ jobs:
           persist-credentials: false
       - name: Build production container image
         run: docker build --tag botforge:ci .
+      - name: Verify AI Engineer syntax sandbox against a real Docker daemon
+        run: |
+          docker pull node:22-alpine
+          node scripts/test-engineer-sandbox-docker.js
       - name: Smoke test container startup and readiness
         run: |
           docker run -d --rm --name botforge-ci -p 3000:3000 \
