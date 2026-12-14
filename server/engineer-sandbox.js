@@ -48,7 +48,7 @@ async function validateJavaScriptInSandbox(source,options={}){
  try{
   await fs.chmod(directory,0o755);
   const file=path.join(directory,'proposal.js');
-  await fs.writeFile(file,source,{encoding:'utf8',mode:0o400,flag:'wx'});
+  await fs.writeFile(file,source,{encoding:'utf8',mode:0o444,flag:'wx'});
   const args=dockerArgs(directory,image,containerName);
   const result=await new Promise((resolve,reject)=>{
    let settled=false;
