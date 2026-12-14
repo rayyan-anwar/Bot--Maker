@@ -166,7 +166,7 @@ jobs:
       - name: Verify AI Engineer syntax sandbox against a real Docker daemon
         run: |
           docker pull node:22-alpine
-          node scripts/test-engineer-sandbox-docker.js
+          node scripts/run-engineer-sandbox-docker-check.js
       - name: Smoke test container startup and readiness
         run: |
           docker run -d --rm --name botforge-ci -p 3000:3000 \
