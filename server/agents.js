@@ -308,7 +308,21 @@ router.post('/:runId/tools/:toolId', requireAuth, toolExecutionLimiter, async (r
     });
     if (!policy.valid) return res.status(403).json({ error: 'Tool request blocked by policy.', reasons: policy.errors });
     let result;
-    if(req.params.toolId==='knowledge.search'){
+    if(req.params.toolId==='bot.read'){
+      const args=req.body?.arguments||{};
+      if(typeof args.botId!=='string'||!args.botId.trim()) return res.status(400).json({error:'Bot read requires a bot ID.'});
+      const bot=await store.findByIdAsync('bots',args.botId.trim());
+      if(!bot||bot.ownerId!==req.user.id) return res.status(404).json({error:'Bot not found.'});
+      result={type:'bot-configuration',bot:{
+        id:bot.id,name:String(bot.name||'').slice(0,80),description:String(bot.description||'').slice(0,200),
+        purpose:String(bot.purpose||'').slice(0,300),audience:String(bot.audience||'').slice(0,160),
+        instructions:String(bot.instructions||'').slice(0,6000),provider:String(bot.provider||'anthropic'),
+        model:typeof bot.model==='string'?bot.model.slice(0,100):null,isPublic:bot.isPublic===true,
+        temperature:Number.isFinite(bot.temperature)?bot.temperature:0.7,
+        maxTokens:Number.isSafeInteger(bot.maxTokens)?bot.maxTokens:1024,
+        responseStyle:String(bot.responseStyle||'balanced'),safetyMode:String(bot.safetyMode||'standard')
+      }};
+    }else if(req.params.toolId==='knowledge.search'){
       const args=req.body?.arguments||{};
       if(typeof args.botId!=='string'||!args.botId.trim()||typeof args.query!=='string'||!args.query.trim()||args.query.length>1000) return res.status(400).json({error:'Knowledge search requires an owned bot ID and a query of 1 to 1,000 characters.'});
       const bot=await store.findByIdAsync('bots',args.botId);
