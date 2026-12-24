@@ -9,7 +9,8 @@ test('catalog reports only implemented safe tools as available',()=>{
  assert.ok(catalog.every(tool=>tool.requiresApproval===true));
  assert.equal(catalog.find(tool=>tool.id==='text.analyze').executionAvailable,true);
  assert.equal(catalog.find(tool=>tool.id==='draft.create').executionAvailable,true);
- assert.equal(catalog.find(tool=>tool.id==='knowledge.search').executionAvailable,true);\n assert.equal(catalog.find(tool=>tool.id==='bot.read').executionAvailable,true);
+ assert.equal(catalog.find(tool=>tool.id==='knowledge.search').executionAvailable,true);
+ assert.equal(catalog.find(tool=>tool.id==='bot.read').executionAvailable,true);
  assert.ok(catalog.every(tool=>typeof tool.id==='string'&&tool.id.length<=64));
 });
 test('unknown tool identifiers are rejected',()=>{
