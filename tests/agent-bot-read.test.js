@@ -45,3 +45,19 @@ test('bot.read hides bots owned by another account',async()=>{
  assert.equal(res.statusCode,404);
  assert.deepEqual(res.body,{error:'Bot not found.'});
 });
+
+test('bot.read normalizes invalid stored settings to bounded defaults',async()=>{
+ const run={id:runId,kind:'agent-plan',userId:'owner-1',status:'approved',approvedToolIds:['bot.read'],toolExecutionHistory:[]};
+ const bot={id:botId,ownerId:'owner-1',name:'Legacy bot',temperature:99,maxTokens:999999,responseStyle:'<script>',safetyMode:'unsafe'};
+ store.findByIdAsync=async(collection,id)=>collection==='aiEngineerRuns'&&id===runId?run:collection==='bots'&&id===botId?bot:null;
+ store.updateByIdAsync=async(collection,id,patch)=>({id,...patch});
+ const {router}=require('../server/agents');
+ const handler=router.stack.find(layer=>layer.route?.path==='/:runId/tools/:toolId'&&layer.route.methods.post).route.stack.at(-1).handle;
+ const res=responseRecorder();
+ await handler({params:{runId,toolId:'bot.read'},user:{id:'owner-1'},body:{arguments:{botId}}},res,error=>{throw error;});
+ assert.equal(res.statusCode,200);
+ assert.equal(res.body.result.bot.temperature,0.7);
+ assert.equal(res.body.result.bot.maxTokens,1024);
+ assert.equal(res.body.result.bot.responseStyle,'balanced');
+ assert.equal(res.body.result.bot.safetyMode,'standard');
+});
