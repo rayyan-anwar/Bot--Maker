@@ -318,9 +318,10 @@ router.post('/:runId/tools/:toolId', requireAuth, toolExecutionLimiter, async (r
         purpose:String(bot.purpose||'').slice(0,300),audience:String(bot.audience||'').slice(0,160),
         instructions:String(bot.instructions||'').slice(0,6000),provider:String(bot.provider||'anthropic'),
         model:typeof bot.model==='string'?bot.model.slice(0,100):null,isPublic:bot.isPublic===true,
-        temperature:Number.isFinite(bot.temperature)?bot.temperature:0.7,
-        maxTokens:Number.isSafeInteger(bot.maxTokens)?bot.maxTokens:1024,
-        responseStyle:String(bot.responseStyle||'balanced'),safetyMode:String(bot.safetyMode||'standard')
+        temperature:Number.isFinite(bot.temperature)&&bot.temperature>=0&&bot.temperature<=2?bot.temperature:0.7,
+        maxTokens:Number.isSafeInteger(bot.maxTokens)&&bot.maxTokens>=128&&bot.maxTokens<=8192?bot.maxTokens:1024,
+        responseStyle:['concise','balanced','detailed'].includes(bot.responseStyle)?bot.responseStyle:'balanced',
+        safetyMode:['basic','standard','strict'].includes(bot.safetyMode)?bot.safetyMode:'standard'
       }};
     }else if(req.params.toolId==='knowledge.search'){
       const args=req.body?.arguments||{};
