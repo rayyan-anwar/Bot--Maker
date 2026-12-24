@@ -9,7 +9,7 @@ test('catalog reports only implemented safe tools as available',()=>{
  assert.ok(catalog.every(tool=>tool.requiresApproval===true));
  assert.equal(catalog.find(tool=>tool.id==='text.analyze').executionAvailable,true);
  assert.equal(catalog.find(tool=>tool.id==='draft.create').executionAvailable,true);
- assert.equal(catalog.find(tool=>tool.id==='knowledge.search').executionAvailable,true);
+ assert.equal(catalog.find(tool=>tool.id==='knowledge.search').executionAvailable,true);\n assert.equal(catalog.find(tool=>tool.id==='bot.read').executionAvailable,true);
  assert.ok(catalog.every(tool=>typeof tool.id==='string'&&tool.id.length<=64));
 });
 test('unknown tool identifiers are rejected',()=>{
@@ -78,4 +78,11 @@ test('tool arguments reject cycles, sparse arrays and prototype-pollution keys',
   assert.equal(result.valid,false);assert.ok(result.errors.some(error=>error.includes('plain JSON data')));
  }
  assert.equal({}.polluted,undefined);
+});
+
+
+test('bot.read is approved, read-only and non-external',()=>{
+ const result=validateToolRequest({toolId:'bot.read',arguments:{botId:'owned-bot'}},{runStatus:'approved',approvedToolIds:['bot.read']});
+ assert.equal(result.valid,true);assert.equal(result.executable,true);
+ assert.equal(result.tool.access,'read');assert.equal(result.tool.external,false);
 });
