@@ -1,3 +1,14 @@
+## Verified update — 2026-12-24 (latest repository state)
+
+- Latest main commit: `907c4ae2a32efad7c23dd224f678032bd50bdbd3`.
+- PR #200 enabled owner-scoped Agent Lab bot configuration reads. The response is allowlisted and excludes credentials, secrets and arbitrary record fields; tests cover owner reads and cross-account denial.
+- PR #201 aligned Agent Lab bot.read output validation with Bot Studio limits for temperature, maxTokens, responseStyle and safetyMode; malformed legacy values are normalized to safe defaults.
+- Both PRs were merged after all 7/7 PR checks passed. Exact latest main SHA passed **10/10 post-merge checks**: Node.js 18/20/22, PostgreSQL 16, Docker image build, ClamAV clean/EICAR, dependency lockfile generation, Full Chat browser E2E, Admin browser E2E and Fortisni Chromium E2E.
+- Open pull requests: **0**. Open release-gate issues: #2 (staging, credentials and operations) and #3 (live reverse-proxy verification).
+- Repository-side work and CI are verified. This does not verify live staging, real provider/payment/email credentials, deployed ClamAV, proxy behavior, managed backup/restore, monitoring/alerts, load testing, independent security review, legal review or physical-device packaging.
+- Budget remains ₹0. No paid resources, production secrets, provider spend or deployment resources were created.
+- Do not claim 100% completion or production readiness until all applicable release and platform acceptance gates have evidence.
+
 ## Verified update — 2026-12-10 (latest repository state)
 
 - Latest verified main commit: `fec90656db2f4e6d05d3412af89fe45211fe6d0b`.
