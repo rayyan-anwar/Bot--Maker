@@ -1,3 +1,14 @@
+## Verified update — 2026-12-25
+
+- Latest main commit: `e6682399c9be4ff010fb41c428ba4d9db6a8212f`.
+- PR #203 added streaming-provider and vision-provider timeout-abort regression tests. PR CI passed 6/6 and post-merge CI passed 10/10.
+- PR #204 corrected the security scanner's RegExp `.exec()` false positive while retaining direct process and common `child_process` detection. PR CI passed 6/6; the scanner reported zero findings on that run.
+- Exact latest main SHA passed **10/10 post-merge checks**: Node.js 18/20/22, PostgreSQL 16, Docker build and startup readiness, ClamAV clean/EICAR, dependency lockfile generation, Chromium, full-chat browser E2E and administrator browser E2E.
+- No open pull requests were present after PR #204 merge. Release-gate issues #2 and #3 remain open.
+- This evidence validates repository code and CI only. Live staging, real provider/payment/OAuth/email credentials, deployed private ClamAV, actual reverse-proxy behavior, managed backup/restore, monitoring/alerts, load testing, independent security review, legal review and PDF parser OS/container isolation remain unverified.
+- No paid resources, production secrets or deployment resources were created. Budget remains ₹0.
+- Do not claim 100% completion or production readiness until applicable external release gates have been completed and evidenced.
+
 ## Verified update — 2026-12-24 (latest repository state)
 
 - Latest main commit: `907c4ae2a32efad7c23dd224f678032bd50bdbd3`.
