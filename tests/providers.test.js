@@ -221,3 +221,31 @@ test('vision timeout rejects invalid values before network access',async()=>{
   await assert.rejects(()=>providers.generateVision({prompt:'describe',imageBase64:'x',mimeType:'image/png',timeoutMs:120001}),/timeout must be an integer between 1 and 120000/i);
  }));
 });
+
+
+test('streaming provider timeout aborts a response that stalls after headers',async()=>{
+ await withEnv({ANTHROPIC_API_KEY:'anthropic-stream-timeout-key'},()=>withFetch(async(_url,{signal})=>{
+  const body=new ReadableStream({
+   start(controller){
+    signal.addEventListener('abort',()=>{
+     const error=new Error('aborted');error.name='AbortError';controller.error(error);
+    },{once:true});
+   }
+  });
+  return {ok:true,status:200,body};
+ },async()=>{
+  await assert.rejects(()=>providers.generateStream({
+   provider:'anthropic',system:'Rules',messages:[{role:'user',content:'Hi'}],timeoutMs:10
+  }),/timed out/i);
+ }));
+});
+
+test('vision provider timeout aborts the in-flight request',async()=>{
+ await withEnv({OPENAI_API_KEY:'vision-timeout-key'},()=>withFetch((_url,{signal})=>new Promise((resolve,reject)=>{
+  signal.addEventListener('abort',()=>{const error=new Error('aborted');error.name='AbortError';reject(error);},{once:true});
+ }),async()=>{
+  await assert.rejects(()=>providers.generateVision({
+   prompt:'Describe the image',imageBase64:'aGVsbG8=',mimeType:'image/png',timeoutMs:10
+  }),/timed out/i);
+ }));
+});
