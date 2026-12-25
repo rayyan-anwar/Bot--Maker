@@ -56,3 +56,14 @@ test('detects all supported process execution APIs', () => {
     assert.ok(findings.some(item => item.ruleId === 'shell-execution'), api + ' should be detected');
   }
 });
+
+test('does not confuse RegExp.prototype.exec with shell execution', () => {
+  assert.deepEqual(scanText('const match = /token/.exec(value);'), []);
+});
+
+test('detects child_process methods while ignoring unrelated object methods', () => {
+  const findings = scanText('child_process.exec(command);\\nother.exec(value);');
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].ruleId, 'shell-execution');
+  assert.equal(findings[0].line, 1);
+});
