@@ -72,7 +72,7 @@ jobs:
           cert=.tmp/proxy-certs/server.crt
           redirect_status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/healthz)
           [ "$redirect_status" = "301" ]
-          redirect_location=$(curl --silent --head http://127.0.0.1:8080/healthz | awk 'BEGIN{IGNORECASE=1} /^Location:/{sub(/\r$/, ""); print $2}')
+          redirect_location=$(curl --silent --head http://127.0.0.1:8080/healthz | grep -i '^location:' | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '\r')
           [ "$redirect_location" = "https://127.0.0.1:8443/healthz" ]
 
           origin_status() {
