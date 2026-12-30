@@ -78,3 +78,23 @@ test('isolated PDF parser rejects malformed, wrong-type and oversized uploads', 
     assert.equal(oversized.status, 413);
   });
 });
+
+
+test('production document parser client authenticates to the isolated service', async () => {
+  const previousUrl = process.env.PDF_PARSER_URL;
+  const previousSecret = process.env.PDF_PARSER_SHARED_SECRET;
+  try {
+    await withServer(async base => {
+      process.env.PDF_PARSER_URL = base;
+      process.env.PDF_PARSER_SHARED_SECRET = secret;
+      const { parsePdfInIsolatedService } = require('../server/documents');
+      const text = await parsePdfInIsolatedService(buildSmokePdf());
+      assert.match(text, /BotForge isolated PDF parser smoke test/);
+    });
+  } finally {
+    if (previousUrl === undefined) delete process.env.PDF_PARSER_URL;
+    else process.env.PDF_PARSER_URL = previousUrl;
+    if (previousSecret === undefined) delete process.env.PDF_PARSER_SHARED_SECRET;
+    else process.env.PDF_PARSER_SHARED_SECRET = previousSecret;
+  }
+});
