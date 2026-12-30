@@ -1,3 +1,13 @@
+## Verified checkpoint — 2026-12-30 (PR #214)
+
+- Main commit: `352fc12360251ddb6e655981dbaf8b14456e8a3e`.
+- Post-merge CI: **10/10 checks passed** on this exact main commit. This includes Node.js 18/20/22, PostgreSQL 16 integration and backup/restore, Docker build, ClamAV clean/EICAR, Full Chat, Admin and Fortisni browser E2E, and dependency lockfile generation.
+- The ephemeral staging Compose rehearsal passed PostgreSQL-backed readiness, Nginx/HTTPS security checks, Origin/cookie/proxy-rate-limit checks, real isolated PDF text extraction, and ClamAV clean/EICAR scanning.
+- Production PDF parsing now fails closed unless the authenticated sidecar is configured. The sidecar has no public port or outbound network, a read-only root filesystem, dropped Linux capabilities, no-new-privileges, CPU/memory/PID/request/worker limits, and bounded parsing time/concurrency.
+- This is repository and ephemeral CI staging evidence, not a hosted target-environment rehearsal or production certification.
+- Still open: target-host DNS/TLS/firewall/proxy validation; managed PostgreSQL backup/PITR and operator restore drill; real AI/payment/OAuth/email sandbox credentials; monitoring/alert routing; independent security/penetration/load/accessibility review; legal/privacy/retention approval; account-deletion lifecycle and remote grant revocation; and representative physical-device QA.
+- No paid resources, production secrets or external accounts were provisioned. Keep issues #2 and #3 open until operator-controlled evidence is attached.
+
 ## Verified update — 2026-12-30 (complete ephemeral HTTPS proxy rehearsal)
 
 - Latest verified implementation commit: `d15e860b9f29d384b6499e7b9dec58a531c2bafc` (PR #212).
