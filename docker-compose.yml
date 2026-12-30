@@ -55,12 +55,7 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GOOGLE_GEMINI_API_KEY: ${GOOGLE_GEMINI_API_KEY:-}
       FREE_DAILY_MESSAGES: ${FREE_DAILY_MESSAGES:-30}
-    networks:
-  default: {}
-  pdf-parser-private:
-    internal: true
-
-volumes:
+    volumes:
       - botforge-data:/app/data
       - botforge-uploads:/app/uploads
     networks:
@@ -71,3 +66,8 @@ volumes:
 volumes:
   botforge-data:
   botforge-uploads:
+
+networks:
+  default: {}
+  pdf-parser-private:
+    internal: true
