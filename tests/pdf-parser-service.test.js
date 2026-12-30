@@ -14,7 +14,7 @@ async function withServer(fn) {
   try {
     await fn('http://127.0.0.1:' + server.address().port);
   } finally {
-    await new Promise(resolve => server.close(resolve));
+    await new Promise(resolve => { server.close(resolve); server.closeAllConnections?.(); });
   }
 }
 
