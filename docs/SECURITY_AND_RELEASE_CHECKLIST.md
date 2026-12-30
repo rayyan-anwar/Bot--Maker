@@ -43,3 +43,13 @@ This checklist is a launch gate. A checked item means evidence exists, not merel
 - [ ] Metrics and alerts for errors, latency, provider spend and queue backlog.
 - [ ] Rollback and incident response runbooks exist.
 - [ ] Privacy policy, terms, refund policy and provider data disclosures reviewed by qualified counsel.
+
+
+## Ephemeral HTTPS staging CI evidence (not hosted acceptance)
+
+- PR #209's disposable Compose run starts BotForge, PostgreSQL 16, ClamAV and Nginx together; PostgreSQL readiness, required security headers, clean-file scanning and EICAR detection pass.
+- PR #210 adds HTTPS redirect, production Origin rejection, admin-only authentication, Secure/HttpOnly/SameSite=Strict cookie checks, logout invalidation and auth rate-limit verification through the Nginx proxy.
+- PR #212 verifies the global API rate limiter through the same proxy while spoofing different `X-Forwarded-For` values; the client is still rate-limited.
+- These CI runs use disposable credentials, a self-signed test certificate and ephemeral volumes that are removed after the run. They are not evidence of the real target host's DNS, public firewall, TLS certificate chain, provider credentials, managed backup/restore, monitoring, incident response or legal approval.
+- Keep the hosted staging and production release checkboxes above unchecked until those operator-controlled checks have been completed and recorded.
+
