@@ -6,6 +6,6 @@ const {parentPort,workerData}=require('node:worker_threads');
   const result=await parse(buffer);
   parentPort.postMessage({ok:true,pages:result.numpages,text:result.text});
  }catch(error){
-  parentPort.postMessage({ok:false,error:'PDF parsing failed.',...(process.env.NODE_ENV==='test'?{diagnostic:{name:error.name,message:String(error.message).slice(0,160)}}:{})});
+  parentPort.postMessage({ok:false,error:'PDF parsing failed.'});
  }
 })();
