@@ -1,3 +1,17 @@
+## Verified update — 2026-12-30 (HTTPS staging and proxy rehearsal)
+
+- Latest main commit: `4b85bee606f338e8a97f3a3bce74fb754e91f0ba` (PR #210).
+- PR #208 fixed the staging readiness smoke-test contract: the real `/readyz` payload returns `database: "postgres"`; the smoke check now accepts that API shape and retains compatibility with the previous object shape. PR CI and post-merge main CI passed.
+- PR #209 added an ephemeral full Compose rehearsal with BotForge, PostgreSQL 16, ClamAV and Nginx. The exact PR run passed PostgreSQL readiness through Nginx, security-header checks, real ClamAV clean/EICAR scanning and stack teardown.
+- PR #210 upgraded the rehearsal to HTTPS and added checks for HTTP-to-HTTPS redirect, missing/insecure/cross-origin mutation rejection, production Secure/HttpOnly/SameSite=Strict cookies, administrator-only login, logout, and auth rate limiting despite spoofed `X-Forwarded-For` values. Exact PR CI and the full staging rehearsal passed.
+- Exact post-merge main SHA `4b85bee606f338e8a97f3a3bce74fb754e91f0ba` passed **10/10 checks**: Node.js 18/20/22, PostgreSQL 16, Docker image build, ClamAV clean/EICAR, workflow generation, Chromium, Full Chat E2E and Admin control flow.
+- Latest Node.js test job: 461 tests, 448 passed, 0 failed, 13 database-environment skips; PostgreSQL CI separately ran the skipped database-specific suites successfully. Syntax checks passed for 141 JavaScript sources; dependency audit reported 0 vulnerabilities; heuristic security scan reported 0 findings across 56 files.
+- Open pull requests: **0**. Open release issues: #2 and #3.
+- This is repeatable ephemeral CI staging evidence, not a deployed target-host rehearsal. Still pending: actual hosted HTTPS/DNS/firewall/proxy validation; managed database backup/PITR and restore RPO/RTO; real AI-provider, payment, OAuth and email sandbox credentials; production monitoring and Alertmanager/contact routing; independent security/penetration/load/accessibility review; legal/privacy/retention review; PDF parser OS/container isolation; account-deletion lifecycle policy and execution; representative device QA.
+- Workspaces/RBAC and additional enterprise integrations remain outside the declared single-admin v1 release scope; do not count them as delivered features.
+- ₹0 budget respected. No paid hosting, managed database, production secrets, provider usage or live customer data were provisioned.
+- Do not claim 100% completion or production readiness until the remaining operator-controlled release gates have dated evidence and approval.
+
 ## Verified update — 2026-12-30
 
 - Latest main commit: `e2d9161ccde88e34fa97fb1b3e661f9a77226135` (PR #206: distinct graphite/forest-black and emerald BotForge visual identity; CSS token-only change, no auth or layout behavior change).
