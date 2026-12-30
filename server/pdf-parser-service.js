@@ -113,13 +113,15 @@ function createParserServer({ secret = process.env.PDF_PARSER_SHARED_SECRET } = 
 
   const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/healthz') return send(res, 200, { ok: true });
-    if (req.method !== 'POST' || req.url !== '/parse') return send(res, 404, { error: 'Not found.' });
-    if (!authorized(req, secret)) return send(res, 401, { error: 'Unauthorized.' });
+    if (req.method !== 'POST' || req.url !== '/parse') { req.resume(); return send(res, 404, { error: 'Not found.' }); }
+    if (!authorized(req, secret)) { req.resume(); return send(res, 401, { error: 'Unauthorized.' }); }
     if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/pdf')) {
+      req.resume();
       return send(res, 415, { error: 'Content type must be application/pdf.' });
     }
     const contentLength = Number(req.headers['content-length']);
     if (Number.isFinite(contentLength) && contentLength > MAX_PDF_BYTES) {
+      req.resume();
       return send(res, 413, { error: 'PDF exceeds the 5 MB limit.' });
     }
 
