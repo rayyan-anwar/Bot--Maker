@@ -37,7 +37,7 @@ This checklist separates automated repository checks from evidence that must be 
 - [ ] Verify path traversal, encoded paths, unsupported extensions, oversized patches, stale base SHAs, expired approvals, approval replay, and concurrent approval claims are rejected or safely recovered.
 - [ ] Verify generated code is never executed by the web application or syntax validator.
 - [ ] Verify draft PR creation is the maximum automated write action; no autonomous merge, release, or deployment is enabled.
-- [ ] Verify the dedicated sandbox worker has network and resource restrictions using real runtime tests, not mocked command assertions.
+- [x] Isolated PDF parser sidecar has authenticated extraction, private-only networking, read-only root filesystem, dropped capabilities, no-new-privileges, CPU/memory/PID limits, and real PDF extraction tests in the ephemeral Compose staging workflow.\n- [ ] Verify the target hosting provider preserves the same parser-container network, filesystem, capability and resource restrictions.
 - [ ] Verify failure recovery for GitHub API timeouts, rate limits, permission errors, duplicate requests, and worker termination.
 - [ ] Set and enforce per-user, per-task, and global token/cost/time budgets before enabling provider-backed workflows.
 
