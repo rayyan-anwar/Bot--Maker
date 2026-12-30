@@ -90,7 +90,6 @@ function parsePdf(buffer) {
 
     worker.once('message', result => {
       if (!result || result.ok !== true || typeof result.text !== 'string' || !Number.isInteger(result.pages)) {
-        if (process.env.NODE_ENV === 'test' && result?.diagnostic) process.stderr.write('PDF worker diagnostic: ' + JSON.stringify(result.diagnostic) + String.fromCharCode(10));
         finish(Object.assign(new Error('PDF could not be parsed.'), { status: 422 }));
         return;
       }
@@ -107,7 +106,7 @@ function parsePdf(buffer) {
   });
 }
 
-function createParserServer({ secret = process.env.PDF_PARSER_SHARED_SECRET } = {}) {
+function createParserServer({ secret = process.env.PDF_PARSER_SHARED_SECRET, parseDocument = parsePdf } = {}) {
   if (typeof secret !== 'string' || secret.length < 32) {
     throw new Error('PDF_PARSER_SHARED_SECRET must contain at least 32 characters.');
   }
@@ -131,7 +130,7 @@ function createParserServer({ secret = process.env.PDF_PARSER_SHARED_SECRET } = 
       if (buffer.length < 5 || buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
         return send(res, 422, { error: 'Invalid PDF signature.' });
       }
-      const result = await parsePdf(buffer);
+      const result = await parseDocument(buffer);
       send(res, 200, result);
     } catch (error) {
       send(res, Number.isInteger(error.status) ? error.status : 422, {
