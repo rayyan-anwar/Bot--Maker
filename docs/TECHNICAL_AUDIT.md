@@ -1,3 +1,11 @@
+## Verified update — isolated PDF parser service (PR in review)
+
+- Production no longer parses uploaded PDFs inside the API process. It requires a separately deployed parser sidecar; if the sidecar URL or 32+ character shared secret is absent, PDF uploads fail closed with HTTP 503.
+- The sidecar is intended to run in a dedicated container attached only to an internal network, with no outbound network, no published port, read-only root filesystem, dropped capabilities, no-new-privileges, bounded temporary storage, CPU/memory/PID limits, a bounded worker thread, timeout, page/text limits and concurrency cap.
+- The service authenticates BotForge using a constant-time bearer-secret comparison, limits request bytes, rejects non-PDF signatures, and returns only extracted text/page count. The application validates the response before storage.
+- Automated tests cover authentication, valid extraction, malformed input, content type, oversized input, production fail-closed behavior and the application-to-sidecar client. The staging Compose workflow now runs a real PDF extraction smoke test through the isolated service.
+- This does not certify the target hosting provider's actual container policy or network ACLs. Verify the deployed sidecar has the same restrictions before enabling production PDF uploads.
+
 # BotForge Technical Audit
 **Repository:** `rayyan-anwar/Bot--Maker`  
 **Audited baseline:** `main`, commit `3809808091d47d8ac7812a0f439beb9ecc8dcef7`  
