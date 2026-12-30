@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "Dockerfile"
+      - ".dockerignore"
       - "docker-compose.staging.yml"
       - "docker-compose.proxy-test.yml"
       - "deploy/nginx-staging.conf"
