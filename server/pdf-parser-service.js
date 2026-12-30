@@ -90,7 +90,8 @@ function parsePdf(buffer) {
 
     worker.once('message', result => {
       if (!result || result.ok !== true || typeof result.text !== 'string' || !Number.isInteger(result.pages)) {
-        if (process.env.NODE_ENV === 'test' && result?.diagnostic) process.stderr.write('PDF worker diagnostic: ' + JSON.stringify(result.diagnostic) + '\\n');\n        finish(Object.assign(new Error('PDF could not be parsed.'), { status: 422 }));
+        if (process.env.NODE_ENV === 'test' && result?.diagnostic) process.stderr.write('PDF worker diagnostic: ' + JSON.stringify(result.diagnostic) + String.fromCharCode(10));
+        finish(Object.assign(new Error('PDF could not be parsed.'), { status: 422 }));
         return;
       }
       if (result.pages < 1 || result.pages > MAX_PDF_PAGES || result.text.length > MAX_EXTRACTED_CHARS) {
