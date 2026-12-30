@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "Dockerfile"
+      - ".dockerignore"
       - "docker-compose.staging.yml"
       - "docker-compose.proxy-test.yml"
       - "deploy/nginx-staging.conf"
@@ -23,23 +24,34 @@ concurrency:
 
 jobs:
   staging:
-    name: PostgreSQL + ClamAV + Nginx staging rehearsal
+    name: PostgreSQL + ClamAV + HTTPS proxy staging rehearsal
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       POSTGRES_PASSWORD: botforge-ci-only-password
       JWT_SECRET: botforge-ci-only-jwt-secret-not-for-production-000000000000000000
       BOTFORGE_ADMIN_EMAIL: admin@botforge.example.test
+      BOTFORGE_ADMIN_PASSWORD: BotForge-CI-Admin-Password-123!
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Generate an ephemeral HTTPS certificate for the test proxy
+        run: |
+          mkdir -p .tmp/proxy-certs
+          openssl req -x509 -nodes -newkey rsa:2048 -sha256 -days 1 \
+            -keyout .tmp/proxy-certs/server.key \
+            -out .tmp/proxy-certs/server.crt \
+            -subj "/CN=127.0.0.1" \
+            -addext "subjectAltName=IP:127.0.0.1,DNS:localhost" \
+            -addext "basicConstraints=critical,CA:TRUE"
+          chmod 600 .tmp/proxy-certs/server.key
       - name: Start the full staging stack behind Nginx
         run: docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml up -d --build
-      - name: Wait for PostgreSQL-backed application and proxy readiness
+      - name: Wait for PostgreSQL-backed application and HTTPS proxy readiness
         run: |
           for attempt in $(seq 1 90); do
-            if curl --fail --silent http://127.0.0.1:8080/readyz > /tmp/botforge-ready.json; then
+            if curl --cacert .tmp/proxy-certs/server.crt --fail --silent https://127.0.0.1:8443/readyz > /tmp/botforge-ready.json; then
               node -e "const r=require('/tmp/botforge-ready.json');if(r.ok!==true||r.database!=='postgres')process.exit(1)"
               exit 0
             fi
@@ -47,12 +59,67 @@ jobs:
           done
           docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml logs --no-color
           exit 1
-      - name: Verify public health and reverse-proxy security headers
+      - name: Verify HTTPS health, PostgreSQL readiness and proxy security headers
         env:
-          BOTFORGE_STAGING_URL: http://127.0.0.1:8080
+          BOTFORGE_STAGING_URL: https://127.0.0.1:8443
+          NODE_EXTRA_CA_CERTS: .tmp/proxy-certs/server.crt
         run: |
           npm ci --ignore-scripts
           npm run staging:smoke
+      - name: Verify HTTPS redirect, Origin protection, secure cookies and proxy rate limits
+        run: |
+          set -euo pipefail
+          base=https://127.0.0.1:8443
+          cert=.tmp/proxy-certs/server.crt
+          redirect_status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/healthz)
+          [ "$redirect_status" = "301" ]
+          redirect_location=$(curl --silent --head http://127.0.0.1:8080/healthz | grep -i '^location:' | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '\r')
+          [ "$redirect_location" = "https://127.0.0.1:8443/healthz" ]
+
+          origin_status() {
+            curl --cacert "$cert" --silent --output /dev/null --write-out '%{http_code}' \
+              --request POST "$base/api/auth/logout" \
+              --header 'Content-Type: application/json' --data '{}' "$@"
+          }
+          [ "$(origin_status)" = "403" ]
+          [ "$(origin_status --header 'Origin: http://127.0.0.1:8443')" = "403" ]
+          [ "$(origin_status --header 'Origin: https://evil.example.test')" = "403" ]
+
+          docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml \
+            exec -T -e BOTFORGE_ADMIN_PASSWORD="$BOTFORGE_ADMIN_PASSWORD" botforge npm run admin:create
+
+          printf '{"email":"%s","password":"%s"}' "$BOTFORGE_ADMIN_EMAIL" "$BOTFORGE_ADMIN_PASSWORD" > /tmp/botforge-login.json
+          login_status=$(curl --cacert "$cert" --silent --dump-header /tmp/botforge-login.headers \
+            --cookie-jar /tmp/botforge-cookies --output /tmp/botforge-login.body --write-out '%{http_code}' \
+            --request POST "$base/api/auth/login" \
+            --header "Origin: $base" --header 'X-Forwarded-Proto: http' \
+            --header 'Content-Type: application/json' --data-binary @/tmp/botforge-login.json)
+          [ "$login_status" = "200" ]
+          cookie=$(grep -i '^set-cookie: session=' /tmp/botforge-login.headers | tr -d '\r')
+          echo "$cookie" | grep -qi 'httponly'
+          echo "$cookie" | grep -qi 'secure'
+          echo "$cookie" | grep -qi 'samesite=strict'
+
+          non_admin_status=$(curl --cacert "$cert" --silent --output /dev/null --write-out '%{http_code}' \
+            --request POST "$base/api/auth/login" --header "Origin: $base" \
+            --header 'Content-Type: application/json' \
+            --data '{"email":"other@botforge.example.test","password":"wrong-password-123"}')
+          [ "$non_admin_status" = "401" ]
+
+          logout_status=$(curl --cacert "$cert" --silent --output /dev/null --write-out '%{http_code}' \
+            --request POST "$base/api/auth/logout" --cookie /tmp/botforge-cookies \
+            --header "Origin: $base" --header 'Content-Type: application/json' --data '{}')
+          [ "$logout_status" = "200" ]
+
+          # Different spoofed X-Forwarded-For values must still hit one shared client rate-limit key.
+          for attempt in $(seq 1 20); do
+            rate_status=$(curl --cacert "$cert" --silent --output /dev/null --write-out '%{http_code}' \
+              --request POST "$base/api/auth/login" --header "Origin: $base" \
+              --header "X-Forwarded-For: 198.51.100.$attempt" \
+              --header 'Content-Type: application/json' \
+              --data '{"email":"missing@botforge.example.test","password":"wrong-password-123"}')
+          done
+          [ "$rate_status" = "429" ]
       - name: Verify real ClamAV clean-file and EICAR scanning
         run: |
           for attempt in $(seq 1 60); do
