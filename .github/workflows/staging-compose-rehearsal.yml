@@ -120,6 +120,13 @@ jobs:
               --data '{"email":"missing@botforge.example.test","password":"wrong-password-123"}')
           done
           [ "$rate_status" = "429" ]
+
+          # The global API limiter must also see one client despite spoofed XFF values.
+          for attempt in $(seq 1 130); do
+            api_status=$(curl --cacert "$cert" --silent --output /dev/null --write-out '%{http_code}' \
+              "$base/api/auth/mode" --header "X-Forwarded-For: 203.0.113.$attempt")
+          done
+          [ "$api_status" = "429" ]
       - name: Verify real ClamAV clean-file and EICAR scanning
         run: |
           for attempt in $(seq 1 60); do
