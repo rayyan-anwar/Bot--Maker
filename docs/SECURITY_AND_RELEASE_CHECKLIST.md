@@ -29,7 +29,7 @@ This checklist is a launch gate. A checked item means evidence exists, not merel
 
 ## File ingestion
 - [x] PDF signature, UTF-8, content/extension mismatch and control-character validation; ClamAV scanning fails closed in production; upload and extracted-text/page limits are enforced. ClamAV staging runtime still requires operator verification.
-- [x] PDF parser runs in a resource-limited worker thread with timeout, page and extracted-text caps. OS/container-level parser sandboxing remains pending.
+- [x] Production PDF parsing runs in a dedicated container sidecar with a private authenticated endpoint, no outbound network, read-only root filesystem, dropped capabilities, no-new-privileges, CPU/memory/PID limits, bounded worker memory/time, page/text limits and bounded concurrency. CI exercises authenticated extraction, invalid input, oversize rejection and the full Compose staging path. The actual hosting provider's container runtime policy still requires staging verification.
 - [ ] Uploads stored privately; public URLs are short-lived if used.
 - [x] Fortisni vision image uploads are scanned by ClamAV before provider handoff; scanner-unavailable behavior is fail-closed and covered by an authenticated endpoint regression test. Live daemon/signature readiness remains a staging check.
 - [ ] Async ingestion, retries and dead-letter handling.
