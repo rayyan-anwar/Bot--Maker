@@ -37,13 +37,18 @@ function readPdf(req) {
     req.on('data', chunk => {
       size += chunk.length;
       if (size > MAX_PDF_BYTES) {
-        reject(Object.assign(new Error('PDF exceeds the 5 MB limit.'), { status: 413 }));
-        req.destroy();
+        chunks.length = 0;
         return;
       }
       chunks.push(chunk);
     });
-    req.once('end', () => resolve(Buffer.concat(chunks, size)));
+    req.once('end', () => {
+      if (size > MAX_PDF_BYTES) {
+        reject(Object.assign(new Error('PDF exceeds the 5 MB limit.'), { status: 413 }));
+        return;
+      }
+      resolve(Buffer.concat(chunks, size));
+    });
     req.once('error', () => reject(Object.assign(new Error('PDF request was interrupted.'), { status: 400 })));
     req.once('aborted', () => reject(Object.assign(new Error('PDF request was interrupted.'), { status: 400 })));
   });
@@ -135,6 +140,9 @@ function createParserServer({ secret = process.env.PDF_PARSER_SHARED_SECRET } = 
   server.requestTimeout = 10_000;
   server.headersTimeout = 5_000;
   server.keepAliveTimeout = 5_000;
+  server.maxHeadersCount = 20;
+  server.maxRequestsPerSocket = 100;
+  server.maxConnections = 32;
   return server;
 }
 
