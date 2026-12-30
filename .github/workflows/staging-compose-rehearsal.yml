@@ -10,6 +10,7 @@ on:
       - "deploy/nginx-staging.conf"
       - "scripts/staging-smoke.js"
       - "scripts/clamav-smoke.js"
+      - "scripts/pdf-parser-smoke.js"
       - "server/**"
       - "migrations/**"
       - ".github/workflows/staging-compose-rehearsal.yml"
@@ -32,6 +33,7 @@ jobs:
       JWT_SECRET: botforge-ci-only-jwt-secret-not-for-production-000000000000000000
       BOTFORGE_ADMIN_EMAIL: admin@botforge.example.test
       BOTFORGE_ADMIN_PASSWORD: BotForge-CI-Admin-Password-123!
+      PDF_PARSER_SHARED_SECRET: botforge-ci-only-pdf-parser-secret-000000000000000000
     steps:
       - uses: actions/checkout@v4
         with:
@@ -127,6 +129,8 @@ jobs:
               "$base/api/auth/mode" --header "X-Forwarded-For: 203.0.113.$attempt")
           done
           [ "$api_status" = "429" ]
+      - name: Verify isolated PDF parser container and real text extraction
+        run: docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml exec -T botforge npm run pdf-parser:smoke
       - name: Verify real ClamAV clean-file and EICAR scanning
         run: |
           for attempt in $(seq 1 60); do
