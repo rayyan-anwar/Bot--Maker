@@ -98,3 +98,11 @@ test('production document parser client authenticates to the isolated service', 
     else process.env.PDF_PARSER_SHARED_SECRET = previousSecret;
   }
 });
+
+
+test('smoke PDF fixture is valid for the installed PDF parser', async () => {
+  const parse = require('pdf-parse');
+  const result = await parse(buildSmokePdf());
+  assert.equal(result.numpages, 1);
+  assert.match(result.text, /BotForge isolated PDF parser smoke test/);
+});
