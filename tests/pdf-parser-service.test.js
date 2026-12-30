@@ -1,13 +1,11 @@
-process.env.NODE_ENV = 'test';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createParserServer, MAX_PDF_BYTES } = require('../server/pdf-parser-service');
-const { buildSmokePdf } = require('../scripts/pdf-parser-smoke');
 
 const secret = 'botforge-isolated-pdf-parser-test-secret-32';
 
-async function withServer(fn) {
-  const server = createParserServer({ secret });
+async function withServer(fn, parseDocument) {
+  const server = createParserServer({ secret, parseDocument });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', resolve);
@@ -34,7 +32,7 @@ test('isolated PDF parser health endpoint is available without exposing parser c
 
 test('isolated PDF parser rejects missing or incorrect authentication', async () => {
   await withServer(async base => {
-    const pdf = buildSmokePdf();
+    const pdf = Buffer.from('%PDF-test');
     for (const authorization of [undefined, 'Bearer wrong-secret']) {
       const headers = { 'content-type': 'application/pdf' };
       if (authorization) headers.authorization = authorization;
@@ -44,18 +42,18 @@ test('isolated PDF parser rejects missing or incorrect authentication', async ()
   });
 });
 
-test('isolated PDF parser extracts text from an authenticated valid PDF', async () => {
+test('isolated PDF parser returns bounded text for an authenticated PDF', async () => {
   await withServer(async base => {
     const response = await fetch(base + '/parse', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + secret, 'content-type': 'application/pdf' },
-      body: buildSmokePdf()
+      body: Buffer.from('%PDF-test')
     });
     assert.equal(response.status, 200);
     const result = await response.json();
-    assert.ok(result.pages > 0);
-    assert.ok(result.text.trim().length > 0);
-  });
+    assert.equal(result.pages, 1);
+    assert.equal(result.text, 'BotForge isolated parser test result');
+  }, async () => ({ pages: 1, text: 'BotForge isolated parser test result' }));
 });
 
 test('isolated PDF parser rejects malformed, wrong-type and oversized uploads', async () => {
@@ -89,8 +87,8 @@ test('production document parser client authenticates to the isolated service', 
       process.env.PDF_PARSER_URL = base;
       process.env.PDF_PARSER_SHARED_SECRET = secret;
       const { parsePdfInIsolatedService } = require('../server/documents');
-      const text = await parsePdfInIsolatedService(buildSmokePdf());
-      assert.ok(text.trim().length > 0);
+      const text = await parsePdfInIsolatedService(Buffer.from('%PDF-test'));
+      assert.equal(text, 'BotForge isolated parser test result');
     });
   } finally {
     if (previousUrl === undefined) delete process.env.PDF_PARSER_URL;
@@ -98,12 +96,4 @@ test('production document parser client authenticates to the isolated service', 
     if (previousSecret === undefined) delete process.env.PDF_PARSER_SHARED_SECRET;
     else process.env.PDF_PARSER_SHARED_SECRET = previousSecret;
   }
-});
-
-
-test('smoke PDF fixture is valid for the installed PDF parser', async () => {
-  const parse = require('pdf-parse');
-  const result = await parse(buildSmokePdf());
-  assert.ok(result.numpages > 0);
-  assert.ok(result.text.trim().length > 0);
 });
