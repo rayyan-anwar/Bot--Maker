@@ -33,7 +33,7 @@ async function parsePdfInIsolatedService(buffer){
  }catch(_){throw Object.assign(new Error('Isolated PDF parser is unavailable or timed out.'),{status:503});}
  let result;
  try{result=await response.json();}catch(_){throw Object.assign(new Error('Isolated PDF parser returned an invalid response.'),{status:503});}
- if(!response.ok)throw Object.assign(new Error(response.status===503?'Isolated PDF parser is busy or unavailable.':response.status===413?'PDF exceeds the 5 MB upload limit.':'PDF parsing failed.'),{status:response.status===413?413:response.status===503?503:422});
+ if(!response.ok)throw Object.assign(new Error(response.status===503?'Isolated PDF parser is busy or unavailable.':response.status===413?'PDF exceeds the 5 MB upload limit.':'PDF parsing failed.'),{status:response.status===413?413:response.status===503||response.status>=500?503:422});
  if(!result||typeof result.text!=='string'||!Number.isInteger(result.pages)||result.pages<1)throw Object.assign(new Error('Isolated PDF parser returned an invalid result.'),{status:503});
  if(result.pages>MAX_PDF_PAGES)throw new Error('PDF exceeds the 100-page limit.');
  if(result.text.length>MAX_EXTRACTED_CHARS)throw new Error('Extracted document text exceeds the 1 million character limit.');
