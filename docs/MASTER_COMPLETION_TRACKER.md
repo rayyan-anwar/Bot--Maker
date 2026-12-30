@@ -1,6 +1,21 @@
+## Verified update — 2026-12-30 (complete ephemeral HTTPS proxy rehearsal)
+
+- Latest verified implementation commit: `d15e860b9f29d384b6499e7b9dec58a531c2bafc` (PR #212).
+- PR #208 corrected the PostgreSQL readiness response contract in the staging smoke checker. PR CI and post-merge CI passed.
+- PR #209 added a full ephemeral BotForge + PostgreSQL 16 + ClamAV + Nginx staging stack. It passed health/readiness, proxy security headers, clean/EICAR scanning and cleanup.
+- PR #210 added ephemeral HTTPS, HTTP redirect, production Origin checks, admin-only login, Secure/HttpOnly/SameSite=Strict cookies, logout invalidation and auth rate-limit verification through Nginx.
+- PR #212 added global API rate-limit verification: 130 requests with changing spoofed `X-Forwarded-For` values still resolve to one proxy client and end in HTTP 429.
+- Exact latest implementation SHA `d15e860b9f29d384b6499e7b9dec58a531c2bafc` passed **10/10 post-merge checks**: Node.js 18/20/22, PostgreSQL 16 integration, Docker image build, ClamAV clean/EICAR, dependency lockfile generation, Chromium, Full Chat E2E and Admin E2E.
+- Node.js test job: 461 tests, 448 passed, 0 failed, 13 database-environment skips. PostgreSQL integration job separately passed its database-specific suites. Syntax checks passed for 141 JavaScript sources; dependency audit found 0 vulnerabilities; heuristic security scan found 0 findings across 56 files.
+- Open pull requests: **0**. Open release issues: #2 and #3.
+- The ephemeral rehearsal is not hosted production staging. Remaining external gates: target-host DNS/TLS/firewall/proxy verification; managed PostgreSQL backup/PITR and restore RPO/RTO; real AI provider, payment, OAuth and email sandbox credentials; production monitoring/Alertmanager/contact routing; independent security, penetration, load and accessibility reviews; legal/privacy/retention approval; PDF parser OS/container isolation; account-deletion lifecycle and retention policy; representative device QA.
+- Workspaces/RBAC and enterprise integrations remain outside the declared single-admin v1 release scope.
+- ₹0 budget respected. No paid infrastructure, production secrets, live customer data or provider spend was created.
+- Do not claim 100% completion or production readiness until the remaining operator-controlled gates have dated evidence and approval.
+
 ## Verified update — 2026-12-30 (HTTPS staging and proxy rehearsal)
 
-- Latest main commit: `4b85bee606f338e8a97f3a3bce74fb754e91f0ba` (PR #210).
+- Main implementation commit at this checkpoint: `4b85bee606f338e8a97f3a3bce74fb754e91f0ba` (PR #210; PR #211 was documentation-only).
 - PR #208 fixed the staging readiness smoke-test contract: the real `/readyz` payload returns `database: "postgres"`; the smoke check now accepts that API shape and retains compatibility with the previous object shape. PR CI and post-merge main CI passed.
 - PR #209 added an ephemeral full Compose rehearsal with BotForge, PostgreSQL 16, ClamAV and Nginx. The exact PR run passed PostgreSQL readiness through Nginx, security-header checks, real ClamAV clean/EICAR scanning and stack teardown.
 - PR #210 upgraded the rehearsal to HTTPS and added checks for HTTP-to-HTTPS redirect, missing/insecure/cross-origin mutation rejection, production Secure/HttpOnly/SameSite=Strict cookies, administrator-only login, logout, and auth rate limiting despite spoofed `X-Forwarded-For` values. Exact PR CI and the full staging rehearsal passed.
