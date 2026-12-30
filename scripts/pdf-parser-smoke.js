@@ -6,7 +6,7 @@ const { extractText } = require('../server/documents');
 function buildSmokePdf() {
   const message = 'BotForge isolated PDF parser smoke test';
   const stream = 'BT /F1 16 Tf 30 90 Td (' + message + ') Tj ET';
-  const eol = '\\r\\n';
+  const eol = String.fromCharCode(13, 10);
   const objects = [
     '1 0 obj' + eol + '<< /Type /Catalog /Pages 2 0 R >>' + eol + 'endobj' + eol,
     '2 0 obj' + eol + '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' + eol + 'endobj' + eol,
@@ -36,7 +36,7 @@ async function main() {
     if (!text.includes('BotForge isolated PDF parser smoke test')) {
       throw new Error('Isolated PDF parser did not return the expected text.');
     }
-    process.stdout.write('Isolated PDF parser accepted a valid PDF and extracted its text.\\n');
+    process.stdout.write('Isolated PDF parser accepted a valid PDF and extracted its text.' + String.fromCharCode(10));
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -44,7 +44,7 @@ async function main() {
 
 if (require.main === module) {
   main().catch(error => {
-    process.stderr.write(error.message + '\\n');
+    process.stderr.write(error.message + String.fromCharCode(10));
     process.exitCode = 1;
   });
 }
