@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { checkEndpoints } = require('../scripts/staging-smoke');
 
-function healthyResponse(status = 200, body = { ok: true, service: 'botforge-api', database: { provider: 'postgres' } }, headers = {}) {
+function healthyResponse(status = 200, body = { ok: true, service: 'botforge-api', database: 'postgres' }, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -42,7 +42,7 @@ test('staging smoke fails when readiness is unavailable', async () => {
 
 test('staging smoke fails when readiness is not backed by healthy PostgreSQL', async () => {
   const result = await checkEndpoints('https://staging.example.test', async () =>
-    healthyResponse(200, { ok: true, service: 'botforge-api', database: { provider: 'json' } })
+    healthyResponse(200, { ok: true, service: 'botforge-api', database: 'json' })
   );
   assert.equal(result.results[1].ok, false);
   assert.match(result.results[1].error, /PostgreSQL/);
