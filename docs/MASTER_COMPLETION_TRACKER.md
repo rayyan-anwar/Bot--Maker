@@ -1,3 +1,14 @@
+## Verified update — 2026-12-30
+
+- Latest main commit: `e2d9161ccde88e34fa97fb1b3e661f9a77226135` (PR #206: distinct graphite/forest-black and emerald BotForge visual identity; CSS token-only change, no auth or layout behavior change).
+- PR #203 provider timeout-abort regression coverage and PR #204 security scanner false-positive correction are merged. PR #204 preserves process execution detection while ignoring ordinary `RegExp.prototype.exec()` calls.
+- Latest main CI: **10/10 checks passed** on the exact main SHA: Node.js 18/20/22, PostgreSQL 16 integration, Docker image build, ClamAV clean/EICAR integration, dependency lockfile generation, Full Chat browser E2E, Admin browser E2E and Fortisni Chromium E2E.
+- Open pull requests: **0**. Open release-gate issues: #2 (staging/operations) and #3 (live reverse-proxy validation).
+- Repository-side tests and interface change are merged. External launch gates remain unverified: no approved/provisioned staging app or managed PostgreSQL, no private hosted ClamAV, no configured live provider/payment/OAuth/email credentials, no actual proxy/cookie/CSRF rehearsal, no managed backup restore drill, no operational monitoring/alert routing, no independent security/load review, no legal sign-off, and no representative physical-device QA.
+- Account deletion remains intentionally gated pending a reviewed lifecycle for subscription settlement, financial retention, active work, export and provider grant revocation. PDF parser OS-level isolation must still be proven in the actual runtime.
+- ₹0 budget constraint preserved; no paid resources, production secrets or deployments were created.
+- **Do not mark the whole project 100% or production-ready** until the above evidence and operator-controlled release decisions exist.
+
 ## Verified update — 2026-12-25
 
 - Latest main commit: `e6682399c9be4ff010fb41c428ba4d9db6a8212f`.
