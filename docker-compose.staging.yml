@@ -1,5 +1,5 @@
 # Local staging rehearsal with a real PostgreSQL service.
-# Copy .env.example to .env and set POSTGRES_PASSWORD, JWT_SECRET and provider keys.
+# Copy .env.example to .env and set POSTGRES_PASSWORD, JWT_SECRET, PDF_PARSER_SHARED_SECRET and provider keys.
 # The app binds to loopback only; put a trusted reverse proxy in front of it.
 services:
   clamav:
@@ -13,12 +13,7 @@ services:
       POSTGRES_DB: botforge
       POSTGRES_USER: botforge
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-    networks:
-  default: {}
-  pdf-parser-private:
-    internal: true
-
-volumes:
+    volumes:
       - botforge-staging-db:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U botforge -d botforge"]
@@ -113,3 +108,8 @@ volumes:
       - pdf-parser-private
 volumes:
   botforge-staging-db:
+
+networks:
+  default: {}
+  pdf-parser-private:
+    internal: true
