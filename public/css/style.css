@@ -1,16 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 
 :root {
-  --bg: #1b1f2a;
-  --surface: #242938;
-  --surface-2: #2e3446;
-  --border: #3a4156;
-  --text: #ece9e2;
-  --text-dim: #a4abc0;
-  --accent: #d9a441;
-  --accent-ink: #1b1f2a;
-  --accent-2: #5fa39a;
-  --danger: #e0665b;
+  --bg: #101713;
+  --surface: #18221c;
+  --surface-2: #202d25;
+  --border: #35483b;
+  --text: #edf4ee;
+  --text-dim: #a4b5a8;
+  --accent: #83d69b;
+  --accent-ink: #102016;
+  --accent-2: #5dc58a;
+  --danger: #f07870;
   --radius: 10px;
   --radius-lg: 16px;
   --font-head: 'Space Grotesk', sans-serif;
@@ -64,7 +64,7 @@ a:hover { text-decoration: underline; }
 .brand .mark {
   width: 26px; height: 26px;
   border-radius: 7px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: linear-gradient(135deg, #83d69b, #2e9b70);
   display: inline-block;
 }
 
@@ -95,7 +95,7 @@ a:hover { text-decoration: underline; }
   gap: 8px;
 }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-primary:hover { background: #e6b35c; }
+.btn-primary:hover { background: #a0e5b2; }
 .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
 .btn-ghost:hover { border-color: var(--text-dim); }
 .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
