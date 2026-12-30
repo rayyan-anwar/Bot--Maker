@@ -1,0 +1,21 @@
+# Optional local reverse-proxy layer for staging rehearsal.
+# The application port remains loopback-only; Nginx is the only public entry point.
+services:
+  botforge:
+    environment:
+      TRUST_PROXY: "1"
+  nginx:
+    image: nginx:alpine
+    depends_on:
+      botforge:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./deploy/nginx-staging.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: "no"
