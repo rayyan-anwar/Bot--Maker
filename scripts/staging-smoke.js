@@ -36,7 +36,7 @@ async function checkEndpoints(baseUrl, fetchImpl = fetch) {
     const missingHeaders = Object.entries(REQUIRED_SECURITY_HEADERS)
       .filter(([name, valid]) => !valid(headers[name]))
       .map(([name]) => name);
-    const database = typeof payload.database?.provider === 'string' ? payload.database.provider : null;
+    const database = typeof payload.database === 'string' ? payload.database : typeof payload.database?.provider === 'string' ? payload.database.provider : null;
     const readinessOk = endpoint !== '/readyz' || (payload.ok === true && database === 'postgres');
 
     results.push({
