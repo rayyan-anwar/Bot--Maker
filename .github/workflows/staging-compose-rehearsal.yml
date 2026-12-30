@@ -1,0 +1,68 @@
+name: BotForge full staging compose rehearsal
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "docker-compose.staging.yml"
+      - "docker-compose.proxy-test.yml"
+      - "deploy/nginx-staging.conf"
+      - "scripts/staging-smoke.js"
+      - "scripts/clamav-smoke.js"
+      - "server/**"
+      - "migrations/**"
+      - ".github/workflows/staging-compose-rehearsal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: botforge-staging-compose-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    name: PostgreSQL + ClamAV + Nginx staging rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      POSTGRES_PASSWORD: botforge-ci-only-password
+      JWT_SECRET: botforge-ci-only-jwt-secret-not-for-production-000000000000000000
+      BOTFORGE_ADMIN_EMAIL: admin@botforge.example.test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Start the full staging stack behind Nginx
+        run: docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml up -d --build
+      - name: Wait for PostgreSQL-backed application and proxy readiness
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:8080/readyz > /tmp/botforge-ready.json; then
+              node -e "const r=require('/tmp/botforge-ready.json');if(r.ok!==true||r.database!=='postgres')process.exit(1)"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml logs --no-color
+          exit 1
+      - name: Verify public health and reverse-proxy security headers
+        env:
+          BOTFORGE_STAGING_URL: http://127.0.0.1:8080
+        run: |
+          npm ci --ignore-scripts
+          npm run staging:smoke
+      - name: Verify real ClamAV clean-file and EICAR scanning
+        run: |
+          for attempt in $(seq 1 60); do
+            if docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml exec -T botforge npm run clamav:smoke; then
+              exit 0
+            fi
+            sleep 10
+          done
+          docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml logs --no-color clamav botforge
+          exit 1
+      - name: Stop and remove the ephemeral staging stack
+        if: always()
+        run: docker compose -f docker-compose.staging.yml -f docker-compose.proxy-test.yml down --volumes --remove-orphans
