@@ -21,8 +21,8 @@ function buildSmokePdf() {
     pdf += object;
   }
   const xrefOffset = Buffer.byteLength(pdf);
-  pdf += 'xref' + eol + '0 6' + eol + '0000000000 65535 f' + eol;
-  for (const offset of offsets.slice(1)) pdf += String(offset).padStart(10, '0') + ' 00000 n' + eol;
+  pdf += 'xref' + eol + '0 6' + eol + '0000000000 65535 f  ' + eol;
+  for (const offset of offsets.slice(1)) pdf += String(offset).padStart(10, '0') + ' 00000 n  ' + eol;
   pdf += 'trailer' + eol + '<< /Size 6 /Root 1 0 R >>' + eol + 'startxref' + eol + xrefOffset + eol + '%%EOF' + eol;
   return Buffer.from(pdf, 'ascii');
 }
