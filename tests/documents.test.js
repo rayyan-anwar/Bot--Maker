@@ -208,3 +208,16 @@ test('document deletion route enforces ownership and returns not found for missi
  assert.equal(await store.findByIdAsync('documents',doc.id),null);
 });
 
+
+
+test('production PDF parsing fails closed when the isolated parser is not configured',async()=>{
+ const previousNodeEnv=process.env.NODE_ENV,previousParserUrl=process.env.PDF_PARSER_URL;
+ process.env.NODE_ENV='production';
+ delete process.env.PDF_PARSER_URL;
+ try{
+  await assert.rejects(()=>parsePdfInWorker(Buffer.from('%PDF-1.7')),error=>error.status===503&&/isolated PDF parsing is not configured/i.test(error.message));
+ }finally{
+  if(previousNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNodeEnv;
+  if(previousParserUrl===undefined)delete process.env.PDF_PARSER_URL;else process.env.PDF_PARSER_URL=previousParserUrl;
+ }
+});
