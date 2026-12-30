@@ -1,4 +1,4 @@
-const test = require('node:test');
+process.env.NODE_ENV = 'test';\nconst test = require('node:test');
 const assert = require('node:assert/strict');
 const { createParserServer, MAX_PDF_BYTES } = require('../server/pdf-parser-service');
 const { buildSmokePdf } = require('../scripts/pdf-parser-smoke');
