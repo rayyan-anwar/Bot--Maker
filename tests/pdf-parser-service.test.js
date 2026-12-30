@@ -89,7 +89,7 @@ test('production document parser client authenticates to the isolated service', 
       const { parsePdfInIsolatedService } = require('../server/documents');
       const text = await parsePdfInIsolatedService(Buffer.from('%PDF-test'));
       assert.equal(text, 'BotForge isolated parser test result');
-    });
+    }, async () => ({ pages: 1, text: 'BotForge isolated parser test result' }));
   } finally {
     if (previousUrl === undefined) delete process.env.PDF_PARSER_URL;
     else process.env.PDF_PARSER_URL = previousUrl;
