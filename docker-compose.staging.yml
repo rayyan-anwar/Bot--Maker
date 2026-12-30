@@ -23,6 +23,7 @@ services:
     restart: unless-stopped
   pdf-parser:
     image: botforge:local
+    build: .
     command: ["node", "server/pdf-parser-service.js"]
     environment:
       PDF_PARSER_PORT: 3001
