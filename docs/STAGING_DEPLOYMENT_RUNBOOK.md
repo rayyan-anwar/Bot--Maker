@@ -136,3 +136,13 @@ To enable self-service customer password recovery, configure `RESEND_API_KEY`, `
 The repository provides starter alert rules at `deploy/prometheus-alerts.yml` for sustained HTTP 5xx rate, average request duration and process resident memory. Load the file with Prometheus `rule_files`, configure a scrape target for each BotForge instance, and set the scrape job label to include `botforge` for the target-down conventions used in your monitoring setup. If `METRICS_TOKEN` is configured, supply it through a protected bearer-token file in the Prometheus scrape configuration; never commit the token.
 
 These rules only generate Prometheus alerts. Configure Alertmanager receivers, routing, grouping, inhibition and contact escalation in the deployment environment. The in-process counters are per application process and reset on restart; Prometheus rate/increase functions are used to tolerate counter resets. Tune thresholds against real staging traffic before production use.
+
+
+## 11. Automated ephemeral HTTPS staging rehearsal
+
+The repository workflow `.github/workflows/staging-compose-rehearsal.yml` runs a disposable full-stack rehearsal on relevant pull requests and can also be started manually with **GitHub Actions → BotForge full staging compose rehearsal → Run workflow**. It generates a short-lived self-signed test certificate and starts the application, PostgreSQL 16, ClamAV and the optional Nginx overlay in `docker-compose.proxy-test.yml`. The overlay binds only to runner loopback, trusts exactly one proxy hop, overwrites client-supplied forwarding headers, and redirects HTTP to HTTPS.
+
+The rehearsal verifies PostgreSQL-backed readiness and required security headers through Nginx, same-origin/HTTPS mutation checks, admin-only authentication, Secure/HttpOnly/SameSite=Strict cookies, logout, auth rate limiting despite spoofed `X-Forwarded-For`, clean-file acceptance and EICAR detection. It removes its disposable containers and database volume after the run.
+
+This is repeatable CI evidence, not a production staging deployment. The target hosting provider's DNS/TLS, firewall, proxy topology, browser cookie behavior, managed database backups/restore, real provider/payment/OAuth/email credentials, monitoring and operational response still require a separately approved hosted rehearsal. The CI-only credentials and self-signed certificate must never be reused outside the workflow.
+
