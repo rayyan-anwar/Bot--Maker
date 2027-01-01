@@ -125,9 +125,9 @@ The AI Engineer is admin-only and proposal-first. It can inspect CI metadata, re
 - OAuth, email delivery, live AI provider calls and billing have not been end-to-end tested with operator credentials.
 - PostgreSQL migration and runtime need a live managed-database rehearsal, concurrency testing and restore drill.
 - **Rate limiting:** PostgreSQL deployments use the shared database-backed store for configured API counters; JSON-only local development uses an in-memory process-local store. The shared store still needs a live multi-instance staging and failover rehearsal before horizontal scaling.
-- PDF parsing needs stronger resource isolation and malware scanning before accepting untrusted public uploads.
+- PDF uploads now use an authenticated, private-network parser sidecar with a read-only filesystem, dropped capabilities, no-new-privileges and bounded CPU/memory/PID/request limits; ClamAV scanning fails closed. These controls and real PDF extraction are covered by the ephemeral Compose CI rehearsal. The target hosting provider must still be verified to preserve the same container and network restrictions before public uploads are enabled.
 - The heuristic scanner is not a substitute for a professional security review.
-- Privacy policy, terms, retention/deletion/export workflows, billing disclosures and ad-network integration need completion and review before a commercial launch.
+- Account export is implemented. Account deletion and its retention/financial/provider-grant lifecycle remain unimplemented pending a reviewed policy. Privacy policy, terms and billing disclosures need qualified review before a commercial launch. Ad-network integration is not connected and is outside the current single-admin v1 release scope.
 - The current ad-related UI is placeholder-only; no ad network or revenue is connected.
 
 ## License
