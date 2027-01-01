@@ -325,3 +325,20 @@ test('knowledge search always uses the authenticated task owner, not workflow-su
  assert.equal(received.botId,'owned-bot');
  assert.equal(received.query,'private data');
 });
+
+test('approved Agent Lab plan persists and enforces a bounded wall-clock budget',async()=>{
+ setup();
+ try{
+  const runtime=require('../server/agent-plan-runtime-budget');
+  const run=records.get(runId);
+  run.executionStartedAt=new Date(Date.now()-120000).toISOString();
+  run.executionMaxRuntimeMs=60000;
+  await assert.rejects(worker.executeApprovedPlan(records.get(taskId),{workerId:'test-worker'}),error=>error.code==='AGENT_PLAN_TIME_BUDGET_EXCEEDED');
+  assert.equal(generated,0,'expired plan must not call the model provider');
+  assert.equal(records.get(runId).status,'approved','expired plan must not transition into execution');
+  assert.equal(runtime.configuredMaxRuntimeMs({}),runtime.DEFAULT_MAX_RUNTIME_MS);
+  assert.equal(runtime.configuredMaxRuntimeMs({AGENT_PLAN_MAX_RUNTIME_MS:'60000'}),60000);
+  assert.throws(()=>runtime.configuredMaxRuntimeMs({AGENT_PLAN_MAX_RUNTIME_MS:'59999'}),/between 60000 and 3600000/);
+  assert.throws(()=>runtime.configuredMaxRuntimeMs({AGENT_PLAN_MAX_RUNTIME_MS:'3600001'}),/between 60000 and 3600000/);
+ }finally{teardown();}
+});
