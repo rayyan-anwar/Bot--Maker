@@ -1,3 +1,13 @@
+## Verified checkpoint — 2027-01-01 (PR #215 post-merge)
+
+- Latest main commit: `a19abc2b5ed01b677a1f957a94886e9d22802706` (PR #215, documentation reconciliation).
+- Exact main commit CI: **10/10 checks passed**: Node.js 18/20/22, PostgreSQL 16 integration, ClamAV clean/EICAR, dependency lockfile generation, Docker image build, Chromium, Admin browser E2E and Full Chat browser E2E.
+- PR #214's isolated PDF parser and ephemeral HTTPS staging rehearsal are merged. The parser sidecar is authenticated, private-network-only, read-only, capability-restricted, no-new-privileges, resource-limited and covered by real extraction in ephemeral Compose CI.
+- Open pull requests: **0**. Open release issues: #2 and #3.
+- Documentation audit found and corrected stale README claims about PDF isolation and a literal escaped newline that had collapsed two checklist items into one line.
+- Still not verifiable without target-environment access/approval: hosted DNS/TLS/firewall/proxy behavior; managed PostgreSQL backups/PITR and operator restore drill; real provider/payment/OAuth/email sandbox tests; monitoring and alert routing; independent penetration/load/accessibility review; legal/privacy/retention approval; account-deletion lifecycle and remote OAuth grant revocation; and representative device QA.
+- No paid services, production secrets or live customer data were provisioned. Keep production release issues open until operator-controlled evidence is attached. This checkpoint is not production certification.
+
 ## Verified checkpoint — 2026-12-30 (PR #214)
 
 - Main commit: `352fc12360251ddb6e655981dbaf8b14456e8a3e`.
