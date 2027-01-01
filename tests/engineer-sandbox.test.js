@@ -68,3 +68,14 @@ test('rejects empty and oversized source before starting Docker',async()=>{
  await assert.rejects(()=>validateJavaScriptInSandbox('x'.repeat(MAX_SOURCE_BYTES+1),{spawnImpl}),/30 KB/);
  assert.equal(calls.length,0);
 });
+
+
+test('refuses to use a local Docker daemon from production application mode',async()=>{
+ let spawned=false;
+ const spawnImpl=()=>{spawned=true;throw new Error('Docker must not be invoked in production.');};
+ await assert.rejects(
+  ()=>validateJavaScriptInSandbox('const safe = true;',{env:{NODE_ENV:'production',PATH:'/usr/bin'},spawnImpl}),
+  /disabled in production/
+ );
+ assert.equal(spawned,false);
+});

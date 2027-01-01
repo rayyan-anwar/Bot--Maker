@@ -18,8 +18,8 @@ This checklist separates automated repository checks from evidence that must be 
 - [ ] Configure a unique strong JWT secret and admin identity; never reuse CI or development credentials.
 - [ ] Configure HTTPS, trusted proxy settings, secure cookies, host/origin validation, and restrictive security headers.
 - [ ] Confirm secrets are injected through the hosting secret manager and are absent from logs, images, browser bundles, and diagnostic responses.
-- [ ] Keep AI Engineer paused until its complete staging workflow has been tested.
-- [ ] Do not mount a production Docker socket into the web application. Any patch validator must run on a dedicated disposable worker with no production secrets or database access.
+- [x] Keep AI Engineer paused until its complete staging workflow has been tested. The control defaults to disabled unless explicitly enabled; tests verify the default-off state. Do not enable in the target environment until the staging workflow is evidenced.
+- [x] Do not mount a production Docker socket into the web application. The local Docker syntax validator now refuses to run when `NODE_ENV=production`; a separate disposable worker with no production secrets or database access is required before any production patch validation is enabled.
 
 ## 3. Authentication and tenant isolation
 - [ ] Verify signup, login, logout, password reset, session revocation, and account lockout over HTTPS.

@@ -33,7 +33,7 @@ Fortisni is integrated into the chat experience and has browser coverage for the
 
 ### High priority
 
-1. **Dedicated ephemeral patch runner:** the current Docker adapter performs syntax checking only. It does not run an approved test suite against the generated patch in a separately provisioned, disposable worker. A production runner needs fixed command allowlists, strict resource/time limits, no application secrets, restricted network access and isolation from the production database and Docker control plane. The runner contract validator is now stricter, but does not launch a worker or verify result signatures.
+1. **Dedicated ephemeral patch runner:** the current Docker adapter performs syntax checking only. It does not run an approved test suite against the generated patch in a separately provisioned, disposable worker. A future production runner still needs fixed command allowlists, strict resource/time limits, no application secrets, restricted network access and isolation from the production database and Docker control plane. The runner contract validator is now stricter, but does not launch a worker or verify result signatures.
 2. **GitHub App lifecycle:** current integration uses separate fine-grained read and write tokens. A repository-scoped GitHub App, installation/revocation lifecycle and permission verification remain unimplemented.
 3. **Live credential integration:** provider calls, GitHub source reads and draft-PR publishing still require a controlled staging test with real credentials.
 4. **Independent security review:** repository tests and heuristic scanning are not a penetration test.
