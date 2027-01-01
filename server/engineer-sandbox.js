@@ -38,11 +38,13 @@ function dockerEnvironment(source){
 async function validateJavaScriptInSandbox(source,options={}){
  if(typeof source!=='string'||!source.trim())throw new TypeError('A non-empty JavaScript source string is required.');
  if(Buffer.byteLength(source,'utf8')>MAX_SOURCE_BYTES)throw new Error('Proposed JavaScript exceeds the 30 KB sandbox limit.');
+ const runtimeEnv=options.env||process.env;
+ if(runtimeEnv.NODE_ENV==='production')throw new Error('The local Docker syntax validator is disabled in production; configure a separately isolated patch runner.');
  const image=sandboxImage(options.image||process.env.BOTFORGE_ENGINEER_SANDBOX_IMAGE);
  const timeoutMs=Math.max(1000,Math.min(15000,Number(options.timeoutMs)||DEFAULT_TIMEOUT_MS));
  const root=options.tempRoot||os.tmpdir();
  const spawnProcess=options.spawnImpl||spawn;
- const env=dockerEnvironment(options.env||process.env);
+ const env=dockerEnvironment(runtimeEnv);
  const containerName='botforge-engineer-'+crypto.randomUUID();
  const directory=await fs.mkdtemp(path.join(root,'botforge-engineer-'));
  try{
