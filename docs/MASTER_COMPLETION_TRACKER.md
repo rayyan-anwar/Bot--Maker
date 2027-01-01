@@ -1,3 +1,15 @@
+## Verified checkpoint — 2027-01-01 (PR #218 and #219 post-merge)
+
+- Latest main commit: `a22bc5c4842473390af49a32e1b46db3cc4a09fd`.
+- Exact post-merge main CI: **10/10 checks passed**: Node.js 18/20/22, PostgreSQL 16 integration, Docker image build, ClamAV clean/EICAR, dependency lockfile generation, Chromium, Admin browser E2E and Full Chat browser E2E.
+- PR #218 adds persisted Agent Lab plan wall-clock budgets: 15-minute default, owner-configurable 1–60 minute maximum, deadline persists across worker retries/resumes and is checked before provider work and completion. PR checks passed 8/8 including ephemeral HTTPS staging rehearsal.
+- PR #219 disables the local Docker syntax validator in production so the application cannot invoke a host Docker daemon for patch validation. The dedicated isolated production runner remains unimplemented. PR checks passed 8/8 including ephemeral HTTPS, PDF parser and ClamAV rehearsal.
+- AI Engineer remains disabled by default until its full target-host workflow is validated. Production local-Docker validation is blocked by an explicit runtime guard.
+- PRs open: 0. Release issues #2 and #3 remain open for target-host, credentials, backups/restore, operations, independent review and legal/privacy evidence.
+- The current release checklist has 11/39 checked criteria (28.21%). It is a release-checklist ratio, not overall product-code completion.
+- Account deletion remains unimplemented pending a reviewed lifecycle for subscription settlement, financial retention, active work, export and remote OAuth grant revocation.
+- No paid infrastructure, production secrets, external provider spend or live customer data were created. Budget remains ₹0. Do not claim 100% completion or production readiness until all applicable release gates have dated evidence and approval.
+
 ## Verified checkpoint — 2027-01-01 (PR #215 post-merge)
 
 - Latest main commit: `a19abc2b5ed01b677a1f957a94886e9d22802706` (PR #215, documentation reconciliation).
