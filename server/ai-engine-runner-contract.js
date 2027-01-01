@@ -9,6 +9,7 @@ const JOB_STATES = new Set(['queued', 'running', 'passed', 'failed', 'timed_out'
 const PROFILE_IDS = new Set(['javascript-static', 'json-static']);
 const MAX_JOB_TTL_MS = 15 * 60 * 1000;
 const { isAllowedEngineerPath } = require('./engineer-path');
+const crypto = require('node:crypto');
 
 function isString(value, max = 256) {
   return typeof value === 'string' && value.length > 0 && value.length <= max;
@@ -47,7 +48,7 @@ function validateRunnerResult(result, job) {
   const errors = [];
   if (!result || typeof result !== 'object' || Array.isArray(result)) return { valid: false, errors: ['result must be an object'] };
   if (!job || typeof job !== 'object') return { valid: false, errors: ['job binding is required'] };
-  for (const key of ['jobId', 'repositoryId', 'baseSha', 'patchSha256', 'profileId', 'profileVersion', 'policyVersion']) {
+  for (const key of ['jobId', 'nonce', 'repositoryId', 'baseSha', 'patchSha256', 'profileId', 'profileVersion', 'policyVersion']) {
     if (result[key] !== job[key]) errors.push(key + ' does not match submitted job');
   }
   if (!JOB_STATES.has(result.state) || !['passed', 'failed', 'timed_out', 'cancelled', 'rejected'].includes(result.state)) errors.push('result state is invalid or non-terminal');
@@ -64,4 +65,68 @@ function validateRunnerResult(result, job) {
   return { valid: errors.length === 0, errors, trusted: false };
 }
 
-module.exports = { JOB_STATES, PROFILE_IDS, MAX_JOB_TTL_MS, validateJobEnvelope, validateRunnerResult, isGitCommitSha };
+
+function runnerResultSigningPayload(result, job) {
+  return JSON.stringify({
+    job: {
+      jobId: job.jobId,
+      nonce: job.nonce,
+      issuedAt: job.issuedAt,
+      expiresAt: job.expiresAt,
+      repositoryId: job.repositoryId,
+      baseSha: job.baseSha,
+      patchSha256: job.patchSha256,
+      path: job.path,
+      profileId: job.profileId,
+      profileVersion: job.profileVersion,
+      policyVersion: job.policyVersion,
+      maxOutputBytes: job.maxOutputBytes,
+    },
+    result: {
+      jobId: result.jobId,
+      nonce: result.nonce,
+      repositoryId: result.repositoryId,
+      baseSha: result.baseSha,
+      patchSha256: result.patchSha256,
+      profileId: result.profileId,
+      profileVersion: result.profileVersion,
+      policyVersion: result.policyVersion,
+      state: result.state,
+      completedAt: result.completedAt,
+      elapsedMs: result.elapsedMs,
+      exitCode: result.exitCode,
+      workerImageDigest: result.workerImageDigest,
+      diagnostics: result.diagnostics,
+    },
+  });
+}
+
+function verifyRunnerResultSignature(result, job, publicKeyPem) {
+  const structural = validateRunnerResult(result, job);
+  if (!structural.valid) return { valid: false, trusted: false, errors: structural.errors };
+  if (typeof publicKeyPem !== 'string' || !publicKeyPem.trim()) {
+    return { valid: false, trusted: false, errors: ['trusted runner public key is not configured'] };
+  }
+  try {
+    const publicKey = crypto.createPublicKey(publicKeyPem);
+    if (publicKey.asymmetricKeyType !== 'ed25519') {
+      return { valid: false, trusted: false, errors: ['runner signing key must be Ed25519'] };
+    }
+    if (typeof result.signature !== 'string' || !/^[A-Za-z0-9_-]+$/.test(result.signature)) {
+      return { valid: false, trusted: false, errors: ['runner signature must be unpadded base64url'] };
+    }
+    const signature = Buffer.from(result.signature, 'base64url');
+    if (signature.length !== 64 || signature.toString('base64url') !== result.signature) {
+      return { valid: false, trusted: false, errors: ['runner signature encoding or length is invalid'] };
+    }
+    const payload = Buffer.from(runnerResultSigningPayload(result, job), 'utf8');
+    const valid = crypto.verify(null, payload, publicKey, signature);
+    return valid
+      ? { valid: true, trusted: true, errors: [] }
+      : { valid: false, trusted: false, errors: ['runner result signature verification failed'] };
+  } catch (_) {
+    return { valid: false, trusted: false, errors: ['runner public key or signature could not be verified'] };
+  }
+}
+
+module.exports = { JOB_STATES, PROFILE_IDS, MAX_JOB_TTL_MS, validateJobEnvelope, validateRunnerResult, verifyRunnerResultSignature, runnerResultSigningPayload, isGitCommitSha };
