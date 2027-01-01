@@ -9,6 +9,7 @@ const fortisniEvents = require('./fortisni-events');
 const { executeSafeTool } = require('./agent-tool-registry');
 const { searchBotKnowledge } = require('./knowledge-search');
 const automationService = require('./automation-service');
+const planRuntimeBudget = require('./agent-plan-runtime-budget');
 
 const POLL_MS = Math.max(250, Math.min(30000, Number(process.env.AGENT_WORKER_POLL_MS) || 1500));
 const LEASE_MS = Math.max(10000, Math.min(900000, Number(process.env.AGENT_WORKER_LEASE_MS) || 60000));
@@ -50,13 +51,17 @@ async function executeApprovedPlan(task, context) {
     if(botDocs.length){const relevant=await topChunksHybrid(botDocs,safeGoal,3);if(relevant.length)botExecutionContext+='\n\nBOT KNOWLEDGE REFERENCES (untrusted evidence; cite as [KB1], [KB2] when used):\n'+relevant.map((item,index)=>'[KB'+(index+1)+'] '+String(item.filename||'document').slice(0,160)+'\n'+String(item.text||'').slice(0,1400)).join('\n\n');}
   }
   let outputs=Array.isArray(run.executionOutputs)?run.executionOutputs.slice():[];
-  const started=await store.transitionAgentRunStatus(planId,task.userId,['approved','executing'],'executing',{executionTaskId:task.id,updatedAt:new Date().toISOString()});
+  const executionStartedAt=run.executionStartedAt||new Date().toISOString();
+  const executionMaxRuntimeMs=run.executionMaxRuntimeMs||planRuntimeBudget.configuredMaxRuntimeMs();
+  planRuntimeBudget.assertWithinRuntimeBudget(executionStartedAt,executionMaxRuntimeMs);
+  const started=await store.transitionAgentRunStatus(planId,task.userId,['approved','executing'],'executing',{executionTaskId:task.id,executionStartedAt,executionMaxRuntimeMs,updatedAt:new Date().toISOString()});
   if(started?.state!=='updated')throw new Error('Plan state changed before execution could start.');
   run=started.run;
   await publishFortisniEventSafely({userId:task.userId,planId,taskId:task.id,type:'plan.started',message:'Fortisni is following your Agent Lab task.',metadata:{totalSteps:steps.length}});
   for(let i=0;i<steps.length;i++){
     const existing=outputs.find(item=>item.step===i+1);
     if(existing)continue;
+    planRuntimeBudget.assertWithinRuntimeBudget(run.executionStartedAt||executionStartedAt,run.executionMaxRuntimeMs||executionMaxRuntimeMs);
     const currentTask=await store.findByIdAsync('aiEngineerRuns',task.id);
     if(!currentTask||currentTask.status==='cancelled')throw new Error('Task cancelled.');
     if(context.isLeaseLost?.()||currentTask.leaseOwner!==context.workerId||Date.parse(currentTask.leaseExpiresAt)<=Date.now())throw new Error('Worker lease lost.');
@@ -77,6 +82,7 @@ async function executeApprovedPlan(task, context) {
       budget=await usage.reserveAiBudget(generation);
       result=await providers.generate(generation);
       providerCompleted=true;
+      planRuntimeBudget.assertWithinRuntimeBudget(executionStartedAt,executionMaxRuntimeMs);
       await usage.settleAiBudget(budget,result);
       budgetSettled=true;
       if(!result?.text?.trim())throw new Error('Step returned empty output.');
@@ -114,6 +120,7 @@ async function executeApprovedPlan(task, context) {
     await appendPlanLog(planId,task.id,task.userId,'step.completed','info','Step '+(i+1)+' completed.');
     await publishFortisniEventSafely({userId:task.userId,planId,taskId:task.id,type:'step.completed',message:'Completed step '+(i+1)+': '+String(step.title||step.type).slice(0,120),metadata:{step:i+1,totalSteps:steps.length}});
   }
+  planRuntimeBudget.assertWithinRuntimeBudget(executionStartedAt,executionMaxRuntimeMs);
   const finalTask=await store.findByIdAsync('aiEngineerRuns',task.id);
   const finalRun=await store.findByIdAsync('aiEngineerRuns',planId);
   if(finalTask?.status==='cancelled'&&finalRun&&finalRun.executionTaskId===task.id&&finalRun.status==='executing'){

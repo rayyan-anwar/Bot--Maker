@@ -1,7 +1,7 @@
 # BotForge AI Engineer and Fortisni implementation audit
 
 **Audit type:** Repository source and CI review  
-**Reviewed revision:** `16634352d33b9a35ac341d79df9bb889b6ab2f7f`  
+**Reviewed revision:** pending PR #218 validation (2027-01-01)  
 **Status:** Updated implementation inventory and remaining validation gaps. This is not a security certification or production-readiness approval.
 
 ## Executive summary
@@ -41,7 +41,7 @@ Fortisni is integrated into the chat experience and has browser coverage for the
 
 ### Medium priority
 
-6. **Aggregate budgets:** per-request limits exist, but there is no cumulative per-run or global token, cost and wall-clock budget ledger.
+6. **Aggregate budgets:** the PostgreSQL AI budget ledger enforces atomic per-request reservations against configured global, user and model budget scopes, with settlement, release, expiry, idempotency and emergency-stop controls. This does not yet provide a separate cumulative token/cost allowance per Agent Lab plan. PR #218 adds a persisted wall-clock limit per approved plan (15-minute default, configurable from 1 to 60 minutes) that survives retries; a provider call itself still relies on the provider client's own timeout. Live staging configuration and budget reconciliation remain release gates.
 7. **Tamper-evident audit:** current audit records are redacted and bounded but can be changed by an application/database administrator and are not externally retained.
 8. **Fortisni quality:** text reactions are heuristic, with limited language and context coverage. They must not be represented as reliable emotion detection or used for high-stakes inference.
 9. **Broader browser and accessibility coverage:** continue testing error paths, keyboard navigation, reduced motion, mobile layouts and admin confirmation behavior.
