@@ -1,3 +1,34 @@
+# Release evidence checkpoint — 2027-01-01
+
+## Latest verified main-branch result
+
+- Repository: `rayyan-anwar/Bot--Maker`.
+- Exact verified main commit: `36a90f0e56351786a41505be8b5f0ab02981a21b` (PR #216 documentation-only reconciliation).
+- The preceding implementation commit `a19abc2b5ed01b677a1f957a94886e9d22802706` passed **10/10 checks**:
+  - BotForge CI run `52743269717`.
+  - Dependency lockfile generation run `52743269774`.
+  - Full Chat browser E2E run `52743269660`.
+  - Fortisni Chromium E2E run `52743269762`.
+  - AI Engineer Admin browser E2E run `52743269680`.
+- The exact check-runs response for `a19abc2b5ed01b677a1f957a94886e9d22802706` contained 10 completed checks, all successful: Node.js 18/20/22, PostgreSQL 16, ClamAV clean/EICAR, lockfile generation, Docker image build, Chromium, Admin control flow and Full Chat.
+- PR #214 introduced the authenticated isolated PDF parser sidecar and real extraction test in the ephemeral HTTPS Compose rehearsal. Its post-merge main CI passed 10/10 checks.
+- PR #216 corrected the stale README PDF-isolation statement and repaired the release checklist's literal escaped newline. It is documentation-only.
+- Open pull requests after PR #216 merge: 0. Open external release issues: #2 and #3.
+
+## Remaining release gates
+
+- Hosted target DNS/TLS/firewall/proxy and container-network/security restriction verification.
+- Managed PostgreSQL backup/PITR configuration and an operator restore drill with documented RPO/RTO.
+- Real AI provider, payment, OAuth and email sandbox credentials and end-to-end tests.
+- Monitoring, alert routing, incident response and rollback drills.
+- Independent security/penetration/load/accessibility review.
+- Legal/privacy/retention/billing review and a safe account-deletion lifecycle, including provider grant handling.
+- Representative physical-device QA.
+
+The ephemeral Compose rehearsal and CI evidence do not substitute for a hosted target-environment rehearsal or production certification. No paid infrastructure, production secrets or live customer data were provisioned.
+
+---
+
 # Release evidence checkpoint — 2026-12-09
 
 ## Verified main-branch result
