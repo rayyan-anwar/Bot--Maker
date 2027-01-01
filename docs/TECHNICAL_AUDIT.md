@@ -163,7 +163,7 @@ These changes are implementation updates, not proof of production deployment. Th
 - Upload validation now checks PDF signatures, rejects PDF data disguised as text/Markdown, rejects invalid UTF-8 and unsupported control characters, and normalizes both Windows and POSIX filename separators before display.
 - Added protocol tests for clean and infected ClamAV responses, missing scanner configuration, and scan-size limits.
 - Escaped document IDs in HTML attributes and encoded bot IDs in dashboard navigation to reduce stored/reflected markup injection risk.
-- CI and source-level tests do not replace OS/container-level PDF parser sandboxing, malware signature operations, a full browser security review, or penetration testing.
+- The ephemeral Compose rehearsal now verifies an authenticated, resource-limited OS/container-isolated PDF parser and ClamAV clean/EICAR scanning. This does not prove that the target hosting provider preserves those restrictions; hosted runtime verification, a full browser security review and penetration testing remain release gates.
 
 
 ## Password recovery replay protection (17 November 2026)
