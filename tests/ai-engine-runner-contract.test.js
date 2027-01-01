@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateJobEnvelope, validateRunnerResult, MAX_JOB_TTL_MS, isGitCommitSha } = require('../server/ai-engine-runner-contract');
+const crypto = require('node:crypto');
+const { validateJobEnvelope, validateRunnerResult, verifyRunnerResultSignature, runnerResultSigningPayload, MAX_JOB_TTL_MS, isGitCommitSha } = require('../server/ai-engine-runner-contract');
 
 const sha = 'a'.repeat(64);
 function job(overrides = {}) {
@@ -13,7 +14,7 @@ function job(overrides = {}) {
 }
 function result(j, overrides = {}) {
   return {
-    jobId: j.jobId, repositoryId: j.repositoryId, baseSha: j.baseSha, patchSha256: j.patchSha256,
+    jobId: j.jobId, nonce: j.nonce, repositoryId: j.repositoryId, baseSha: j.baseSha, patchSha256: j.patchSha256,
     profileId: j.profileId, profileVersion: j.profileVersion, policyVersion: j.policyVersion,
     state: 'passed', completedAt: Date.now(), elapsedMs: 25, exitCode: 0,
     workerImageDigest: 'sha256:' + 'd'.repeat(64), diagnostics: '', signature: 'signature-placeholder-long',
@@ -71,4 +72,25 @@ test('result timestamps, image digest and terminal exit codes are bound to the j
 test('diagnostic output is bounded by UTF-8 bytes rather than JavaScript characters', () => {
   const j = job({ maxOutputBytes: 4 });
   assert.equal(validateRunnerResult(result(j, { diagnostics: 'ééé' }), j).valid, false);
+});
+
+
+test('runner result signature is verified with an Ed25519 public key and bound nonce',()=>{
+ const j=job();
+ const pair=crypto.generateKeyPairSync('ed25519');
+ const unsigned=result(j);
+ const signature=crypto.sign(null,Buffer.from(runnerResultSigningPayload(unsigned,j)),pair.privateKey).toString('base64url');
+ const signed={...unsigned,signature};
+ const verified=verifyRunnerResultSignature(signed,j,pair.publicKey.export({type:'spki',format:'pem'}));
+ assert.deepEqual(verified,{valid:true,trusted:true,errors:[]});
+ assert.equal(verifyRunnerResultSignature({...signed,diagnostics:'tampered'},j,pair.publicKey.export({type:'spki',format:'pem'})).trusted,false);
+ assert.equal(verifyRunnerResultSignature(signed,j,crypto.generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'})).valid,false);
+ assert.equal(verifyRunnerResultSignature({...signed,nonce:'replayed-nonce'},j,pair.publicKey.export({type:'spki',format:'pem'})).valid,false);
+});
+
+test('runner signature verification rejects non-Ed25519 keys and missing trust configuration',()=>{
+ const j=job(),signed=result(j);
+ const rsa=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
+ assert.equal(verifyRunnerResultSignature(signed,j,rsa.publicKey.export({type:'spki',format:'pem'})).trusted,false);
+ assert.equal(verifyRunnerResultSignature(signed,j,'').trusted,false);
 });
