@@ -3,7 +3,7 @@
 This checklist separates automated repository checks from evidence that must be collected in a real staging environment. A green CI run is necessary, but it is not production certification.
 
 ## 1. Build and automated checks
-- [x] All 10/10 required GitHub Actions checks pass on verified main commit `822788277873e11a527e237e35d161741863d396` (run `48450506078`; checks: Node.js 18/20/22, PostgreSQL 16, Docker, ClamAV clean/EICAR, workflow generation, Full Chat, Admin and Chromium). Re-run on the exact release commit before tagging.
+- [x] All 10/10 required GitHub Actions checks pass on verified main commit `a19abc2b5ed01b677a1f957a94886e9d22802706` (BotForge CI run `52743269717`; lockfile generation `52743269774`; Full Chat `52743269660`; Fortisni Chromium `52743269762`; Admin browser E2E `52743269680`). Re-run on the exact release commit before tagging.
 - [x] Node.js 18, 20, and 22 test jobs pass on the verified main commit.
 - [x] CI `npm audit --omit=dev --audit-level=high` passes on Node.js 18/20/22; review any newly reported findings for each release.
 - [x] CI syntax and heuristic repository security scans pass; these are not a penetration test.
