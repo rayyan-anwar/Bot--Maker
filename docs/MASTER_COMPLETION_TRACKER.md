@@ -1,3 +1,17 @@
+## Verified checkpoint — 2027-01-01 (PR #222 post-merge)
+
+- Latest main commit: `33b528497a86f518545d561160b8c2ccbe81ad63`.
+- Exact post-merge CI: **10/10 checks passed** across Node.js 18/20/22, PostgreSQL 16, Docker image build, ClamAV clean/EICAR, dependency lockfile generation, Full Chat, Admin and Fortisni browser E2E.
+- PR #218 adds a persisted Agent Lab plan runtime budget: 15-minute default, configurable 1–60 minutes and retained across retries.
+- PR #219 blocks the local Docker syntax validator in production to prevent the web application from invoking a host Docker daemon.
+- PR #220 corrects stale Agent Lab tool, budget alert and task queue documentation.
+- PR #222 adds an Ed25519 signature verification helper with deterministic job/result binding and nonce replay protection. This is not yet integrated into a deployed runner; trusted-key provisioning/rotation and a dedicated isolated worker remain outstanding.
+- Open pull requests: 0. Open release issues: #2 and #3.
+- Release acceptance checklist: 11/39 criteria verified (28.21%). This is the checklist ratio, not an overall code-completion or production-readiness percentage.
+- Account deletion remains unimplemented pending a reviewed lifecycle for subscription settlement, financial retention, active work, export and remote OAuth grant revocation.
+- Remaining target-host and external gates: hosted HTTPS/proxy and parser restrictions, managed database backups/restore, real provider/payment/OAuth/email sandbox tests, monitoring/alerts, independent security/load/accessibility reviews, legal/privacy review and physical-device QA.
+- No paid resources, production secrets or live customer data were provisioned. Budget remains ₹0. Do not claim 100% completion or production readiness without dated operator evidence and approval.
+
 ## Verified checkpoint — 2027-01-01 (PR #218 and #219 post-merge)
 
 - Latest main commit: `a22bc5c4842473390af49a32e1b46db3cc4a09fd`.
