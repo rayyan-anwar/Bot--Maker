@@ -399,7 +399,7 @@ Still pending in a real staging topology:
 - [ ] Complete browser E2E, representative load testing and independent security review.
 - [ ] Verify provider and payment sandbox flows, including billing webhooks/refunds/entitlements.
 - [ ] Review privacy, terms, retention/export/deletion and billing disclosures with qualified counsel.
-- [ ] Confirm PDF parser OS/container sandboxing and malware scanning in the actual staging runtime.
+- [ ] Verify that the actual target hosting runtime preserves the authenticated PDF parser sidecar's network, filesystem, capability and resource restrictions; verify private ClamAV service behavior there.
 
 ### Product and scale work still not release-certified
 - [ ] Complete remaining security checklist review: auth/session lifecycle, CSRF/Origin, tenant isolation across all routes, upload storage/deletion, prompt-injection/tool threat model, spend ceilings and data lifecycle.
